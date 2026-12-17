@@ -1,0 +1,348 @@
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { clients, profile, whatIDo } from '@/data/content'
+import Field from './Field'
+import Plates from './Plates'
+import { reducedMotion, scrollToId, useInView } from './hooks'
+
+const YEAR = new Date().getFullYear()
+
+const go = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+  e.preventDefault()
+  scrollToId(id)
+  document.getElementById(id)?.focus({ preventScroll: true })
+}
+
+export function Nav() {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  return (
+    <header className={`v8-nav ${scrolled ? 'is-scrolled' : ''}`}>
+      <a href="#top" onClick={go('top')} className="v8-nav-name">
+        {profile.name}
+      </a>
+      <nav aria-label="Primary">
+        <ul>
+          <li>
+            <a href="#work" data-nav="work" onClick={go('work')}>Work</a>
+          </li>
+          <li>
+            <a href="#approach" data-nav="approach" onClick={go('approach')}>Approach</a>
+          </li>
+          <li>
+            <a href="#contact" data-nav="contact" onClick={go('contact')}>Contact</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+  )
+}
+
+/**
+ * Two layers on one scroll value (--t on the opening, 0..1 over its pinned track).
+ * Behind: strands gather into one line at a fixed height, hold, then the line opens into ink.
+ * In front: the words change in the middle of the screen, then the name rises as the ink opens.
+ */
+export function Opening() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [lit, setLit] = useState(false)
+  useEffect(() => {
+    const t = requestAnimationFrame(() => requestAnimationFrame(() => setLit(true)))
+    return () => cancelAnimationFrame(t)
+  }, [])
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const r = el.getBoundingClientRect()
+      const span = r.height - window.innerHeight
+      const t = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0
+      // The opening of the ink, eased so the name and the ink set off and land together.
+      const k = Math.min(1, Math.max(0, (t - OPEN_AT) / (OPEN_TO - OPEN_AT)))
+      const w = k * k * (3 - 2 * k)
+      el.style.setProperty('--t', t.toFixed(4))
+      el.style.setProperty('--w', w.toFixed(4))
+      // Once the ink's top edge passes under the header, the header is over ink.
+      const v8 = el.closest('.v8') as HTMLElement | null
+      const rule = el.querySelector('.v8-hero-rule')
+      if (rule && v8 && r.top <= 0 && r.bottom > 0) {
+        const ink = w > 0 && rule.getBoundingClientRect().top * (1 - w) < 76
+        v8.dataset.under = ink ? 'ink' : 'paper'
+        document.documentElement.style.backgroundColor = ink ? '#17141F' : '#F1EBE3'
+      }
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
+  return (
+    <>
+      <div ref={ref} className="v8-opening">
+        <div className="v8-opening-stage" aria-hidden>
+          <Field lit={lit} />
+          <span className="v8-hero-rule" />
+          <span className="v8-hero-ink" />
+        </div>
+        <Hero lit={lit} />
+      </div>
+      <Intro />
+    </>
+  )
+}
+
+/** Where on the opening's track the line starts to open into ink. */
+const OPEN_AT = 0.68
+// The ink is full before the pin releases, so the intro can rise straight in.
+const OPEN_TO = 0.85
+
+type Word = { text: string; lit?: boolean }
+
+/** Splits lines into letters; each letter knows its place in the sweep (--d, 0..1). */
+function Letters({ lines }: { lines: Word[][] }) {
+  const total = lines.flat().reduce((n, w) => n + w.text.length, 0)
+  let i = 0
+  return (
+    <>
+      {lines.map((words, li) => (
+        <span key={li} className="v8-hero-line">
+          {words.map((w, wi) => (
+            <span key={wi} className="v8-word">
+              {[...w.text].map((ch, ci) => {
+                const style = {
+                  '--d': (i++ / Math.max(1, total - 1)).toFixed(3),
+                  ...(w.lit ? { '--k': (ci / Math.max(1, w.text.length - 1)).toFixed(3) } : {}),
+                } as CSSProperties
+                return (
+                  <span key={ci} className={`v8-ch ${w.lit ? 'is-lit' : ''}`} style={style}>
+                    {ch}
+                  </span>
+                )
+              })}
+              {wi < words.length - 1 ? ' ' : ''}
+            </span>
+          ))}
+        </span>
+      ))}
+    </>
+  )
+}
+
+/**
+ * The headline is pinned while the reader scrolls; its letters dissolve in a sweep
+ * and resolve into the name, then the pin releases into the bio.
+ */
+function Hero({ lit }: { lit: boolean }) {
+  return (
+    <section className={`v8-hero ${lit ? 'is-lit' : ''}`} aria-labelledby="v8-hero-title">
+      <div className="v8-hero-pin">
+        <h1 id="v8-hero-title" className="v8-display v8-hero-a">
+          <Letters lines={[[{ text: 'Turn' }, { text: 'complexity' }], [{ text: 'into' }, { text: 'clarity', lit: true }]]} />
+        </h1>
+        <p className="v8-display v8-hero-b">
+          <Letters lines={[[{ text: profile.name }]]} />
+        </p>
+      </div>
+    </section>
+  )
+}
+
+/** The intro is lit word by word as the reader scrolls through it. */
+function Intro() {
+  const ref = useRef<HTMLDivElement>(null)
+  const words = profile.intro.split(' ')
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (reducedMotion()) {
+      el.style.setProperty('--p', '1')
+      return
+    }
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const r = el.getBoundingClientRect()
+      const vh = window.innerHeight
+      // V6's statement: the words light in reading order while the paragraph is pinned.
+      const p = (vh * 0.35 - r.top) / (Math.max(1, r.height - vh) + vh * 0.1)
+      el.style.setProperty('--p', Math.min(1, Math.max(0, p)).toFixed(4))
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
+  return (
+    <section className="v8-section v8-intro" data-ground="ink" aria-label="Introduction">
+      <div ref={ref} className="v8-intro-track" style={{ '--n': words.length } as CSSProperties}>
+        <div className="v8-intro-pin">
+          <p className="v8-intro-text">
+            {words.map((w, i) => (
+              <span key={i} style={{ '--i': i } as CSSProperties}>
+                {w}{' '}
+              </span>
+            ))}
+          </p>
+          <Clients />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** V4's pinned plate, in linework: the drawing holds still while the four ideas scroll past it. */
+export function Approach() {
+  const [head, headIn] = useInView<HTMLDivElement>(0.4)
+  const [stage, stageIn] = useInView<HTMLDivElement>(0.2, '0px')
+  const steps = useRef<(HTMLElement | null)[]>([])
+  const [active, setActive] = useState(0)
+
+  useEffect(() => {
+    let raf = 0
+    const read = () => {
+      raf = 0
+      const mid = window.innerHeight * 0.55
+      let k = 0
+      let best = Infinity
+      steps.current.forEach((el, i) => {
+        if (!el) return
+        const r = el.getBoundingClientRect()
+        const d = Math.abs(r.top + r.height / 2 - mid)
+        if (d < best) {
+          best = d
+          k = i
+        }
+      })
+      setActive(k)
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(read)
+    }
+    read()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
+  return (
+    <section id="approach" tabIndex={-1} aria-labelledby="v8-approach-title" data-ground="paper" data-nav="approach" className="v8-section v8-approach">
+      <div ref={head} className={`v8-section-head v8-reveal ${headIn ? 'is-in' : ''}`}>
+        <h2 id="v8-approach-title" className="v8-h2">
+          How I lead
+        </h2>
+      </div>
+      <div className="v8-lead">
+        <div ref={stage} className="v8-lead-stage">
+          <Plates steps={steps} visible={stageIn} />
+        </div>
+        <div className="v8-lead-steps">
+          {whatIDo.map((p, i) => (
+            <article
+              key={p.title}
+              ref={(el) => {
+                steps.current[i] = el
+              }}
+              className={`v8-lead-step ${active === i ? 'is-on' : ''}`}
+            >
+              <h3 className="v8-pillar-title">{p.title}</h3>
+              {p.body.map((b) => (
+                <p key={b}>{b}</p>
+              ))}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Client marks, set under the bio and lit in turn once the last word lands. */
+function Clients() {
+  return (
+    <div className="v8-clients" style={{ '--m': clients.length } as CSSProperties}>
+      <h2 className="v8-label">Companies I keep</h2>
+      <svg width="0" height="0" aria-hidden className="v8-sr">
+        <filter id="v8-ink" colorInterpolationFilters="sRGB">
+          <feColorMatrix values="0 0 0 0 0.945  0 0 0 0 0.922  0 0 0 0 0.89  0 0 0 1 0" />
+        </filter>
+        <filter id="v8-knockout" colorInterpolationFilters="sRGB">
+          <feColorMatrix values="0 0 0 0 0.945  0 0 0 0 0.922  0 0 0 0 0.89  1 1 1 0 -1.9" />
+          <feComposite in2="SourceGraphic" operator="in" />
+        </filter>
+        <filter id="v8-aldi" colorInterpolationFilters="sRGB">
+          <feColorMatrix values="0 0 0 0 0.945  0 0 0 0 0.922  0 0 0 0 0.89  -1 1 3 0 -1.8" />
+          <feComposite in2="SourceGraphic" operator="in" />
+        </filter>
+      </svg>
+      <ul>
+        {clients.map((c, j) => (
+          <li key={c.logo} style={{ '--j': j } as CSSProperties}>
+            <img
+              src={c.logo}
+              alt={c.name === 'Client' ? 'Client logo' : c.name}
+              className={`v8-logo-${c.logo.replace(/^.*client-|\.\w+$/g, '')}`}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export function Contact() {
+  const [ref, inView] = useInView<HTMLElement>(0.45)
+  return (
+    <section ref={ref} id="contact" data-nav="contact" data-ground="ink" tabIndex={-1} aria-labelledby="v8-contact-title" className={`v8-contact ${inView ? 'is-in' : ''}`}>
+      <div className="v8-contact-inner">
+        <h2 id="v8-contact-title" className="v8-display v8-contact-title">
+          Let’s talk.
+        </h2>
+        <span className="v8-contact-thread" aria-hidden="true" />
+        <ul className="v8-contact-links">
+          <li>
+            <a className="v8-contact-link" href={`mailto:${profile.email}`}>
+              {profile.email}
+            </a>
+          </li>
+          <li>
+            <a className="v8-contact-link" href={profile.linkedin} target="_blank" rel="noreferrer">
+              LinkedIn<span className="v8-sr"> (opens in a new tab)</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <footer className="v8-footer">
+        © {YEAR} {profile.name}
+      </footer>
+    </section>
+  )
+}

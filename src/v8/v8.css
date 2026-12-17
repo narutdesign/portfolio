@@ -1,0 +1,1541 @@
+/* V8 · Linework — one ink on porcelain; hairlines are the only ornament. All selectors scoped under .v8 */
+
+@property --ground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f1ebe3;
+}
+
+@property --v8-reveal {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.v8 {
+  /* Warm paper; V4 "Blade Runner" light — peach, held in ember, resolving to violet — deepened for paper. */
+  --ground: #f1ebe3;
+  --bg: var(--ground);
+  --fg: #1d1a2b;
+  --ink: #1d1a2b;
+  /* Three inks: headings (fg), reading text (body, ~11:1), supporting labels (muted, ~7:1). */
+  --body: #2f2a3a;
+  --muted: #4d4757;
+  --hair: rgb(29 26 43 / 0.12);
+  --accent: #5a4bd6;
+  --tone-mid: #dc4a20;
+  --tone-warm: #e3895c;
+  --tint: #f2c6a8;
+  --wash: #e9e1d6;
+  --surface: #e7dfd4;
+  --nav-bg: rgb(236 230 222 / 0.5);
+  --nav-edge: rgb(30 26 34 / 0.07);
+  /* Legacy names from V7, all resolved to the single hue. */
+  --peach: var(--accent);
+  --ember: var(--accent);
+  --violet: var(--accent);
+  --spark: var(--accent);
+  --spark-cool: var(--accent);
+  --light: var(--accent);
+  --ease: cubic-bezier(0.22, 0.61, 0.12, 1);
+  --ease-soft: cubic-bezier(0.45, 0, 0.2, 1);
+  --gx: clamp(20px, 5.5vw, 80px);
+  --max: 1320px;
+  /* One type scale: H1 (hero, contact), H2 (sections), H3 (titles, quotes), lead, small.
+     Two weights carry it: headings and names at 600, statements in the lighter voice. */
+  --fs-h1: clamp(2.25rem, 0.3rem + 8.2vw, 8.5rem);
+  --fs-h2: clamp(2.25rem, 1.3rem + 3vw, 3.75rem);
+  /* Project and pillar titles. */
+  --fs-h3: clamp(1.75rem, 1.1rem + 1.8vw, 2.5rem);
+  /* Quotes and contact links keep the quieter voice. */
+  --fs-voice: clamp(1.625rem, 1.1rem + 1.7vw, 2.5rem);
+  --fs-quote: clamp(1.3125rem, 1.1rem + 0.7vw, 1.75rem);
+  --fs-lead: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+  --fs-small: 0.9375rem;
+  --fs-micro: 0.8125rem;
+  --fw-heading: 600;
+  --fw-voice: 350;
+  --fw-h3: var(--fw-heading);
+
+  position: relative;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Sora Variable', 'Sora', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'ss01' on;
+  overflow-x: clip;
+  outline: none;
+}
+
+.v8 ::selection {
+  background: rgb(200 135 106 / 0.24);
+  color: var(--fg);
+}
+
+.v8 main {
+  position: relative;
+  z-index: 1;
+}
+
+.v8 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.v8 :focus-visible {
+  outline: 1.5px solid var(--peach);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.v8 section[tabindex='-1']:focus,
+.v8[tabindex='-1']:focus {
+  outline: none;
+}
+
+.v8-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.v8-skip {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 60;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg) !important;
+  font-size: 0.875rem;
+  font-weight: 400;
+  transform: translateY(-200%);
+  transition: transform 300ms var(--ease);
+}
+
+.v8-skip:focus-visible {
+  transform: none;
+}
+
+.v8-muted {
+  color: var(--muted);
+}
+
+.v8-label {
+  color: var(--fg);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.v8-display {
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-voice);
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.v8-h2 {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-heading);
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+
+/* Reveal: everything arrives slowly out of the dark */
+.v8-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 1300ms var(--ease),
+    transform 1500ms var(--ease);
+}
+
+.v8-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ----------------------------------------------------------------- nav */
+.v8-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 76px;
+  padding-inline: var(--gx);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 900ms var(--ease),
+    border-color 900ms var(--ease),
+    backdrop-filter 900ms var(--ease);
+}
+
+/* Frosted glass: content stays visible as soft colour beneath. */
+.v8-nav.is-scrolled {
+  background-color: var(--nav-bg);
+  border-bottom-color: var(--nav-edge);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+}
+
+.v8-nav-name {
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.v8-nav ul {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3vw, 40px);
+}
+
+.v8-nav ul a {
+  color: var(--muted);
+  transition: color 500ms var(--ease);
+}
+
+.v8-nav ul a:hover {
+  color: var(--fg);
+}
+
+/* ----------------------------------------------------------------- light strands */
+.v8-strands {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1600ms var(--ease-soft);
+}
+
+.v8-strands.is-lit {
+  opacity: 1;
+}
+
+/* ----------------------------------------------------------------- opening */
+/* One pinned stage of light behind the headline. --t is scroll through the track; --w (set
+   from script, eased) is the line opening into ink. */
+.v8-opening {
+  --t: 0;
+  --w: 0;
+  /* Height of the line in the stage: well clear of the name. */
+  --line: 0.68;
+  --line-y: calc(var(--line) * 100%);
+  /* The strands have gathered; the solid line takes over and holds. */
+  --lk: clamp(0, calc((var(--t) - 0.42) / 0.1), 1);
+  position: relative;
+  isolation: isolate;
+}
+
+.v8-opening-stage {
+  position: sticky;
+  top: 0;
+  z-index: -1;
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.v8-opening-stage .v8-strands {
+  z-index: 0;
+}
+
+/* ----------------------------------------------------------------- hero */
+/* A tall track; the headline stays pinned while --t (0..1) scrubs the change. */
+.v8-hero {
+  position: relative;
+  /* Change, gather, hold, open: 150svh of pinned scroll. */
+  height: 250svh;
+  /* Over the stage, so both pins release together. */
+  margin-top: -100svh;
+}
+
+.v8-hero-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  padding: 0 var(--gx) 6svh;
+  text-align: center;
+}
+
+.v8-hero-a,
+.v8-hero-b {
+  grid-area: 1 / 1;
+}
+
+.v8-hero-line {
+  display: block;
+}
+
+.v8-word {
+  display: inline-block;
+  white-space: pre;
+}
+
+/* First arrival on load: each line rises out of a blur. */
+.v8-hero-a .v8-hero-line {
+  opacity: 0;
+  transform: translateY(0.18em);
+  filter: blur(10px);
+  transition:
+    opacity 1800ms var(--ease) 500ms,
+    transform 2200ms var(--ease) 500ms,
+    filter 1800ms var(--ease) 500ms;
+}
+
+.v8-hero-a .v8-hero-line + .v8-hero-line {
+  transition-delay: 850ms;
+}
+
+.v8-hero.is-lit .v8-hero-a .v8-hero-line {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+/* Letters: the sweep runs left to right across the whole phrase. */
+.v8-ch {
+  display: inline-block;
+  will-change: opacity, filter, transform;
+}
+
+.v8-ch.is-lit {
+  /* descenders keep their colour */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.v8-hero-a .v8-ch {
+  --x: clamp(0, calc((var(--t) - 0.02 - var(--d) * 0.12) / 0.12), 1);
+  opacity: calc(1 - var(--x));
+  filter: blur(calc(var(--x) * 14px));
+  transform: translateY(calc(var(--x) * -0.35em)) scale(calc(1 + var(--x) * 0.08));
+}
+
+.v8-hero-a .v8-ch.is-lit {
+  transition: color 2600ms var(--ease-soft) 2300ms;
+}
+
+.v8-hero.is-lit .v8-hero-a .v8-ch.is-lit {
+  color: var(--c);
+}
+
+
+/* The name takes the headline's place in the same voice and ink as "complexity". */
+.v8-hero-b .v8-ch {
+  --y: clamp(0, calc((var(--t) - 0.14 - var(--d) * 0.12) / 0.12), 1);
+  opacity: var(--y);
+  filter: blur(calc((1 - var(--y)) * 14px));
+  transform: translateY(calc((1 - var(--y)) * 0.35em)) scale(calc(1.08 - var(--y) * 0.08));
+}
+
+/* The name rises as the ink opens, by the same distance, so the gap between them holds. */
+.v8-hero-b {
+  translate: 0 calc(var(--w) * var(--line) * -100svh);
+}
+
+.v8-hero-rule,
+.v8-hero-ink {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+.v8-hero-rule {
+  z-index: 1;
+  top: var(--line-y);
+  height: 2px;
+  translate: 0 -50%;
+  background: linear-gradient(90deg, var(--tone-warm), var(--tone-mid) 50%, var(--accent));
+  opacity: var(--lk);
+}
+
+/* The line opens both ways into the full ink ground, a low warm glow left where it was. */
+.v8-hero-ink {
+  z-index: 2;
+  inset: 0;
+  background:
+    /* Ink with a touch of light from above, as in V4. */
+    radial-gradient(120% 70% at 50% 0%, rgb(90 75 214 / 0.12), transparent 70%),
+    var(--night);
+  clip-path: inset(
+    calc(var(--line-y) * (1 - var(--w)) - 1px) 0 calc((100% - var(--line-y)) * (1 - var(--w)) - 1px) 0
+  );
+  /* Nothing at all until it starts to open. */
+  opacity: clamp(0, calc(var(--w) * 1000), 1);
+}
+
+/* ----------------------------------------------------------------- sections */
+.v8-section {
+  position: relative;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding: clamp(112px, 18vh, 220px) var(--gx);
+}
+
+.v8-section-head {
+  margin-bottom: clamp(48px, 8vh, 96px);
+  text-align: center;
+}
+
+/* ----------------------------------------------------------------- intro */
+/* Its own ground, clear of the hero's light. The paragraph pins and lights word by word. */
+.v8-intro {
+  position: relative;
+  z-index: 1;
+  padding-block: 0;
+  /* Rises into the opening while the ink fills, so the text follows straight on. */
+  --lap: 60svh;
+  margin-top: calc(var(--lap) * -1);
+  --ink: #f1ebe3;
+  --fg: #f1ebe3;
+  --body: #e2dbe8;
+  --muted: #c4bccf;
+  color: var(--fg);
+}
+
+/* Full-bleed ground. The overlap stays clear: it always sits over the pinned
+   stage, so the opening's ink shows through rather than a hard-edged block. */
+.v8-intro::before {
+  content: '';
+  position: absolute;
+  inset: var(--lap) 0 0;
+  z-index: -1;
+  background: var(--night);
+  box-shadow: 0 0 0 100vw var(--night);
+  clip-path: inset(0 -100vw);
+}
+
+/* Words light over the first 70% of the track; the client marks follow in the rest. */
+.v8-intro-track {
+  --p: 0;
+  --pw: min(1, var(--p) / 0.7);
+  --pl: clamp(0, (var(--p) - 0.72) / 0.24, 1);
+  height: 226svh;
+}
+
+.v8-intro-pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100svh;
+  padding-top: 64px;
+}
+
+.v8-intro-text {
+  max-width: 22ch;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-voice);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: pretty;
+}
+
+/* Each word moves from a faint trace to ink as the reader reaches it. */
+.v8-intro-text span {
+  color: color-mix(
+    in oklab,
+    var(--ink) calc(clamp(0, var(--pw) * (var(--n) + 2) - var(--i), 1) * 100%),
+    rgb(241 235 227 / 0.2)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-intro-track {
+    height: auto;
+  }
+  .v8-intro-pin {
+    position: static;
+    height: auto;
+    padding-block: 18vh 0;
+  }
+  .v8-intro-track {
+    --pw: 1;
+    --pl: 1;
+  }
+}
+
+/* ----------------------------------------------------------------- work */
+.v8-featured {
+  display: block;
+  margin-bottom: clamp(72px, 12vh, 140px);
+}
+
+.v8-featured-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface);
+  --v8-reveal: 0%;
+  mask-image: radial-gradient(ellipse 75% 85% at 50% 60%, #000 calc(var(--v8-reveal) - 35%), transparent var(--v8-reveal));
+  transition: --v8-reveal 2600ms var(--ease);
+}
+
+.v8-featured.is-in .v8-featured-media {
+  --v8-reveal: 170%;
+}
+
+.v8-featured-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.55);
+  transform: scale(1.04);
+  transition:
+    filter 2400ms var(--ease) 300ms,
+    transform 3000ms var(--ease);
+}
+
+.v8-featured.is-in .v8-featured-media img {
+  filter: brightness(0.92);
+  transform: none;
+}
+
+.v8-featured:hover .v8-featured-media img {
+  filter: brightness(1);
+  transform: scale(1.012);
+}
+
+.v8-featured-copy {
+  display: grid;
+  gap: 16px 64px;
+  margin-top: 32px;
+}
+
+.v8-featured-title {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-h3);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.v8-featured-body {
+  color: var(--body);
+  font-size: var(--fs-lead);
+  line-height: 1.65;
+  max-width: 46ch;
+}
+
+@media (min-width: 900px) {
+  .v8-featured-copy {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ----------------------------------------------------------------- approach */
+/* V4's pinned plate: the drawing holds while the four ideas scroll past it. */
+.v8-lead {
+  display: grid;
+}
+
+.v8-lead-stage {
+  position: sticky;
+  top: 64px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 38svh;
+  background: var(--ground);
+  -webkit-mask-image: linear-gradient(#000 82%, transparent);
+  mask-image: linear-gradient(#000 82%, transparent);
+}
+
+.v8-lead-stage .v8-ill {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+}
+
+/* All four drawings share one cell; scroll position draws and lifts each string (see Plates.tsx). */
+.v8-plates {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+}
+
+.v8-plates .v8-ill {
+  grid-area: 1 / 1;
+}
+
+.v8-plates .v8-lines path {
+  transition: none;
+}
+
+.v8-plates .v8-link,
+.v8-plates .v8-morph {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+}
+
+/* The ghost only settles in once a drawing holds still, and leaves quickly when it moves on. */
+.v8-plates .v8-ghost {
+  transition: opacity 600ms var(--ease);
+}
+
+.v8-plates .v8-ill.is-in .v8-ghost {
+  transition: opacity 2400ms var(--ease) 800ms;
+}
+
+.v8-lead-step {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 62svh;
+  padding-block: 40px;
+  opacity: 0.28;
+  transition: opacity 700ms var(--ease);
+}
+
+.v8-lead-step.is-on {
+  opacity: 1;
+}
+
+.v8-lead-step p {
+  color: var(--body);
+  font-size: var(--fs-lead);
+  line-height: 1.65;
+  max-width: 40ch;
+}
+
+.v8-lead-step p + p {
+  margin-top: 12px;
+}
+
+@media (min-width: 900px) {
+  .v8-lead {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: clamp(48px, 8vw, 128px);
+  }
+
+  .v8-lead-steps {
+    grid-area: 1 / 1;
+  }
+
+  .v8-lead-stage {
+    grid-area: 1 / 2;
+    align-self: start;
+    top: 10svh;
+    height: 80svh;
+    background: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .v8-lead-stage .v8-ill {
+    width: min(100%, 520px);
+    height: auto;
+  }
+
+  .v8-lead-step {
+    min-height: 80svh;
+  }
+}
+
+.v8-pillar-title {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-h3);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin-bottom: 24px;
+}
+
+/* ----------------------------------------------------------------- voices */
+.v8-voices {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  max-width: 1180px;
+}
+
+.v8-voices .v8-h2 {
+  margin-bottom: clamp(36px, 6vh, 64px);
+}
+
+.v8-quotes {
+  display: grid;
+  width: 100%;
+}
+
+/* Frosted cards, as in V6: the front card, two waiting behind on the right, one leaving left. */
+.v8-quotes {
+  max-width: 960px;
+  padding-right: clamp(24px, 4vw, 56px);
+}
+
+.v8-quote {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: center;
+  justify-items: stretch;
+  gap: 36px;
+  text-align: left;
+  padding: clamp(36px, 5.5vw, 76px) clamp(24px, 5vw, 72px);
+  border-radius: clamp(22px, 2.6vw, 32px);
+  background: rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(255 255 255 / 0.25),
+    0 1px 2px rgb(29 26 43 / 0.04),
+    0 16px 40px -18px rgb(29 26 43 / 0.16);
+  transform-origin: 50% 100%;
+  transition:
+    transform 1100ms var(--ease),
+    opacity 900ms var(--ease),
+    visibility 0s 1100ms;
+}
+
+.v8-quote > * {
+  opacity: 0;
+  transition: opacity 500ms var(--ease);
+}
+
+.v8-quote[data-slot='0'] {
+  z-index: 4;
+  transition:
+    transform 1100ms var(--ease),
+    opacity 700ms var(--ease),
+    visibility 0s;
+}
+
+.v8-quote[data-slot='0'] > * {
+  opacity: 1;
+  transition: opacity 800ms var(--ease) 350ms;
+}
+
+/* Waiting: stepped back and to the right, each a little fainter. */
+.v8-quote[data-slot='1'],
+.v8-quote[data-slot='2'],
+.v8-quote[data-slot='3'] {
+  z-index: calc(4 - var(--slot));
+  transform: translateX(calc(var(--slot) * 22px)) translateY(calc(var(--slot) * 10px)) scale(calc(1 - var(--slot) * 0.04));
+  opacity: calc(1 - var(--slot) * 0.32);
+  transition:
+    transform 1100ms var(--ease),
+    opacity 900ms var(--ease),
+    visibility 0s;
+}
+
+.v8-quote[data-slot='3'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Leaving: slid off to the left as the next card comes forward from the right. */
+.v8-quote[data-slot='-1'] {
+  z-index: 5;
+  transform: translateX(-38%) rotate(-2.5deg);
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-quote {
+    transition: opacity 300ms linear, visibility 0s 300ms;
+  }
+  .v8-quote[data-slot='-1'] {
+    transform: none;
+  }
+}
+
+.v8-quote blockquote p {
+  font-size: var(--fs-quote);
+  font-weight: var(--fw-voice);
+  line-height: 1.34;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.v8-quote blockquote p::before {
+  content: '“';
+}
+
+.v8-quote blockquote p::after {
+  content: '”';
+}
+
+.v8-quote figcaption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+
+.v8-quote figcaption img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: grayscale(0.6) brightness(0.95);
+}
+
+.v8-quote figcaption > span {
+  display: grid;
+}
+
+.v8-quote-name {
+  font-size: var(--fs-lead);
+  font-weight: 400;
+}
+
+.v8-names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px clamp(16px, 3vw, 40px);
+  margin-top: clamp(48px, 8vh, 80px);
+}
+
+.v8-names button {
+  position: relative;
+  padding: 10px 2px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: color 600ms var(--ease);
+}
+
+.v8-names button:hover,
+.v8-names button.is-on {
+  color: var(--fg);
+}
+
+.v8-names button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 2px;
+  height: 1px;
+  background: var(--light);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition:
+    opacity 900ms var(--ease),
+    transform 900ms var(--ease);
+}
+
+.v8-names button.is-on::after {
+  opacity: 0.3;
+  transform: none;
+}
+
+.v8-names-timer {
+  position: absolute;
+  inset: auto 0 2px;
+  z-index: 1;
+  height: 1px;
+  background: var(--light);
+  transform-origin: left;
+  animation: v8-timer linear forwards;
+}
+
+.v8-names-timer.is-paused {
+  animation-play-state: paused;
+}
+
+@keyframes v8-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ----------------------------------------------------------------- clients */
+.v8-clients {
+  margin-top: clamp(40px, 7vh, 80px);
+}
+
+.v8-clients .v8-label {
+  opacity: min(1, calc(var(--pl) * (var(--m) + 1)));
+  color: var(--body);
+  font-size: var(--fs-lead);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.v8-clients li {
+  --on: clamp(0, var(--pl) * (var(--m) + 1) - var(--j), 1);
+  opacity: var(--on);
+  transform: translateY(calc((1 - var(--on)) * 14px));
+}
+
+.v8-clients ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px clamp(40px, 5.5vw, 84px);
+  margin-top: 32px;
+}
+
+.v8-clients img {
+  height: 36px;
+  width: auto;
+  max-width: 168px;
+  object-fit: contain;
+  /* The same ink as the paragraph above. */
+  filter: url(#v8-ink);
+}
+
+/* Logos supplied as white marks on solid brand fields: keep only the light mark. */
+.v8-clients .v8-logo-nhs,
+.v8-clients .v8-logo-lg {
+  filter: url(#v8-knockout);
+}
+
+.v8-clients .v8-logo-lg {
+  height: 46px;
+}
+
+.v8-clients .v8-logo-aldi {
+  height: 78px;
+  width: 62px;
+  object-fit: cover;
+  margin-block: -21px;
+  filter: url(#v8-aldi);
+}
+
+/* ----------------------------------------------------------------- contact */
+/* The page closes on its own grid: title, the thread drawn to its end, then two labelled links. */
+.v8-contact {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100svh;
+  padding: 96px calc(max(0px, (100% - var(--max)) / 2) + var(--gx)) 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.v8-contact-inner {
+  align-self: center;
+}
+
+.v8-contact-title {
+  margin-left: -0.05em;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(0.12em);
+  transition:
+    opacity 1800ms var(--ease),
+    filter 1800ms var(--ease),
+    transform 2200ms var(--ease);
+}
+
+.v8-contact.is-in .v8-contact-title {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+}
+
+.v8-contact-thread {
+  position: relative;
+  display: block;
+  height: 1px;
+  margin-top: clamp(32px, 5vh, 56px);
+}
+
+.v8-contact-thread::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--tone-warm), var(--tone-mid) 55%, var(--accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 2400ms var(--ease) 500ms;
+}
+
+.v8-contact.is-in .v8-contact-thread::before {
+  transform: none;
+}
+
+.v8-contact-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px var(--gx);
+  margin-top: clamp(28px, 4vh, 44px);
+  list-style: none;
+  padding: 0;
+}
+
+.v8-contact-links li {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 1200ms var(--ease) 1200ms,
+    transform 1200ms var(--ease) 1200ms;
+}
+
+.v8-contact-links li + li {
+  transition-delay: 1350ms;
+}
+
+.v8-contact.is-in .v8-contact-links li {
+  opacity: 1;
+  transform: none;
+}
+
+.v8-contact-link {
+  position: relative;
+  padding-bottom: 6px;
+  font-size: var(--fs-voice);
+  font-weight: var(--fw-voice);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.v8-contact-link::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.25;
+  transform-origin: left;
+  transition:
+    opacity 600ms var(--ease),
+    background-color 600ms var(--ease);
+}
+
+.v8-contact-link:hover::after,
+.v8-contact-link:focus-visible::after {
+  background: var(--accent);
+  opacity: 1;
+}
+
+.v8-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 28px;
+  color: var(--muted);
+  font-size: var(--fs-micro);
+}
+
+@media (max-width: 640px) {
+  .v8-contact-links {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ----------------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .v8 *,
+  .v8 *::before,
+  .v8 *::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .v8-hero-line,
+  .v8-ch,
+  .v8-contact-title {
+    filter: none !important;
+  }
+}
+
+/* One typeface throughout: headings inherit Sora instead of the site-wide Onest. */
+.v8 :is(h1, h2, h3, h4) {
+  font-family: inherit;
+}
+
+/* ================================================================= V8 additions */
+.v8 {
+  --c: var(--accent);
+}
+
+/* Type: weight is never split inside a line. Section headings, names and labels are
+   bold as a whole; display lines and subheadings stay light as a whole. */
+.v8 b {
+  font-weight: 600;
+}
+
+/* Lit letters step through the tonal shift, one value per letter. */
+.v8-ch.is-lit {
+  --c: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--tone-warm), var(--tone-mid) calc(clamp(0, var(--k, 1) / 0.4, 1) * 100%)),
+    var(--accent) calc(clamp(0, (var(--k, 1) - 0.6) / 0.4, 1) * 100%)
+  );
+}
+
+.v8-nav-name,
+.v8-quote-name {
+  font-weight: 600;
+}
+
+.v8 :focus-visible {
+  outline-color: var(--accent);
+}
+
+/* ----------------------------------------------------------------- string art */
+.v8-ill {
+  position: relative;
+  width: min(100%, 460px);
+  aspect-ratio: 1;
+  justify-self: center;
+  color: var(--ink);
+}
+
+.v8-strings {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.v8-lines path {
+  stroke: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--tone-warm), var(--tone-mid) calc(clamp(0, var(--t) / 0.4, 1) * 100%)),
+    var(--accent) calc(clamp(0, (var(--t) - 0.6) / 0.4, 1) * 100%)
+  );
+  stroke-width: 0.55;
+  stroke-opacity: 0.78;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1500ms var(--ease) calc(200ms + var(--i) * 14ms);
+}
+
+.v8-lines path.is-accent {
+  stroke: var(--accent);
+  stroke-width: 0.9;
+  stroke-opacity: 1;
+}
+
+.v8-ill.is-in .v8-lines path {
+  stroke-dashoffset: 0;
+}
+
+/* The ghost: the same lines in the accent, drifting a fraction out of register. */
+.v8-ghost {
+  stroke: var(--tone-warm);
+  stroke-width: 0.5;
+  stroke-opacity: 0.4;
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: opacity 2400ms var(--ease) 1600ms;
+}
+
+.v8-ill.is-in .v8-ghost {
+  opacity: 1;
+  animation: v8-drift 16s var(--ease-soft) 1600ms infinite alternate;
+}
+
+@keyframes v8-drift {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  to {
+    transform: rotate(2.4deg) scale(1.015);
+  }
+}
+
+.v8-ladders .v8-ghost {
+  animation-name: v8-drift-shift;
+}
+
+@keyframes v8-drift-shift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(5px, -4px);
+  }
+}
+
+
+/* Flagship placeholder */
+.v8-featured-media.is-drawing {
+  display: grid;
+  place-items: center;
+  background: var(--wash);
+}
+
+.v8-featured-media .v8-ribbon {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.v8-ribbon .v8-lines path {
+  stroke-width: 1.1;
+  transition-delay: calc(300ms + var(--i) * 10ms);
+}
+
+.v8-ribbon .v8-lines path.is-accent {
+  stroke-width: 1.8;
+}
+
+.v8-ribbon .v8-ghost {
+  stroke-width: 1;
+}
+
+.v8-featured-media img {
+  filter: none;
+}
+
+/* ----------------------------------------------------------------- chapters */
+.v8-chapters ol {
+  list-style: none;
+}
+
+.v8-chapter {
+  position: relative;
+  display: grid;
+  gap: 24px clamp(32px, 5vw, 80px);
+  padding-block: clamp(44px, 8vh, 88px);
+}
+
+@media (min-width: 900px) {
+  .v8-chapter {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+  }
+
+  .v8-chapters li:nth-child(even) .v8-chapter-media {
+    order: 2;
+  }
+}
+
+.v8-chapter-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.v8-chapter-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.03);
+  transition: transform 1600ms var(--ease);
+}
+
+.v8-chapter:hover .v8-chapter-media img,
+.v8-chapter:focus-visible .v8-chapter-media img {
+  transform: none;
+}
+
+/* Hovering a case study lifts it onto a frosted card, the same glass as the testimonials,
+   lit from the top left: bright top-left edge, shadow falling down and to the right. */
+.v8-featured,
+.v8-chapter {
+  position: relative;
+  isolation: isolate;
+}
+
+.v8-featured::before,
+.v8-chapter::before {
+  content: '';
+  position: absolute;
+  inset: clamp(10px, 2.5vh, 28px) calc(clamp(20px, 3vw, 44px) * -1);
+  z-index: -1;
+  border-radius: clamp(22px, 2.6vw, 32px);
+  background: rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 0.95),
+    inset -1px -1px 0 rgb(255 255 255 / 0.2),
+    1px 2px 3px rgb(29 26 43 / 0.05),
+    18px 22px 48px -22px rgb(29 26 43 / 0.2);
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 500ms var(--ease),
+    transform 700ms var(--ease);
+  pointer-events: none;
+}
+
+.v8-featured::before {
+  inset: calc(clamp(20px, 3vw, 44px) * -1);
+}
+
+.v8-featured:hover::before,
+.v8-featured:focus-visible::before,
+.v8-chapter:hover::before,
+.v8-chapter:focus-visible::before {
+  opacity: 1;
+  transform: none;
+}
+
+.v8-chapter-text {
+  display: grid;
+  justify-items: start;
+  max-width: 34rem;
+}
+
+.v8-chapter-title {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-h3);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.v8-chapter-meta {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  font-weight: 400;
+}
+
+.v8-chapter-meta b {
+  color: var(--fg);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.v8-chapter-summary {
+  margin-top: 20px;
+  color: var(--body);
+  font-size: var(--fs-lead);
+  line-height: 1.65;
+  max-width: 44ch;
+}
+
+.v8-featured:focus-visible,
+.v8-chapter:focus-visible {
+  outline: none;
+}
+
+/* Rows arrive one after another. */
+.v8-chapters li {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 1200ms var(--ease),
+    transform 1400ms var(--ease);
+}
+
+.v8-chapters.is-in li {
+  opacity: 1;
+  transform: none;
+}
+
+.v8-chapters.is-in li:nth-child(2) {
+  transition-delay: 120ms;
+}
+
+.v8-chapters.is-in li:nth-child(3) {
+  transition-delay: 240ms;
+}
+
+.v8-chapters.is-in li:nth-child(4) {
+  transition-delay: 360ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-lines path {
+    stroke-dashoffset: 0;
+  }
+
+  .v8-ghost {
+    opacity: 1;
+  }
+}
+
+/* ----------------------------------------------------------------- grounds */
+/* Two grounds, alternating as stacked sheets: paper (hero, intro, approach) and a lighter
+   sheet (work, voices). Each section rises over the last on a rounded edge; contact is ink. */
+.v8 {
+  --paper: #f1ebe3;
+  --sheet: #f8f4ee;
+  --night: #17141f;
+  overflow-x: clip;
+}
+
+.v8-work,
+.v8-approach,
+.v8-voices {
+  max-width: none;
+  padding-inline: calc(max(0px, (100% - var(--max)) / 2) + var(--gx));
+  background: var(--ground);
+}
+
+.v8-work,
+.v8-approach,
+.v8-voices {
+  position: relative;
+  isolation: isolate;
+  border-radius: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px) 0 0;
+  box-shadow:
+    0 -1px 0 rgb(29 26 43 / 0.06),
+    0 -20px 40px -32px rgb(29 26 43 / 0.12);
+}
+
+.v8-work,
+.v8-voices {
+  --ground: var(--sheet);
+}
+
+.v8-approach {
+  --ground: var(--paper);
+}
+
+.v8-nav ul a {
+  position: relative;
+}
+
+.v8-nav ul a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -6px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 700ms var(--ease);
+}
+
+.v8[data-section='work'] .v8-nav a[data-nav='work'],
+.v8[data-section='approach'] .v8-nav a[data-nav='approach'],
+.v8[data-section='contact'] .v8-nav a[data-nav='contact'] {
+  color: var(--fg);
+}
+
+.v8[data-section='work'] .v8-nav a[data-nav='work']::after,
+.v8[data-section='approach'] .v8-nav a[data-nav='approach']::after,
+.v8[data-section='contact'] .v8-nav a[data-nav='contact']::after {
+  transform: scaleX(1);
+}
+
+.v8-work,
+.v8-approach,
+.v8-voices {
+  padding-top: clamp(96px, 14vh, 168px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-nav {
+    transition: none;
+  }
+}
+
+.v8-voices .v8-quotes {
+  max-width: 1040px;
+}
+
+.v8-voices {
+  padding-bottom: clamp(112px, 16vh, 200px);
+}
+
+/* Contact and footer: one block of violet-black ink, the gradient lifted to read on it. */
+.v8-contact {
+  --ground: var(--night);
+  --fg: #f1ebe3;
+  --ink: #f1ebe3;
+  --body: #e2dbe8;
+  --muted: #c4bccf;
+  --hair: rgb(241 235 227 / 0.12);
+  --tint: #3a2f45;
+  --tone-warm: #f0a47c;
+  --tone-mid: #f0673a;
+  --accent: #9a8ff5;
+  --light: var(--accent);
+  background: var(--ground);
+  color: var(--fg);
+}
+
+.v8-contact ::selection {
+  background: #f1ebe3;
+  color: var(--night);
+}
+
+/* The header takes the tone of whatever it sits over. */
+.v8-nav {
+  color: var(--fg);
+}
+
+.v8[data-under='sheet'] .v8-nav {
+  --nav-bg: rgb(248 244 238 / 0.5);
+}
+
+.v8[data-under='ink'] .v8-nav {
+  --fg: #f1ebe3;
+  --muted: #c4bccf;
+  --accent: #9a8ff5;
+  --nav-bg: rgb(23 20 31 / 0.42);
+  --nav-edge: rgb(237 234 242 / 0.06);
+}
+
+/* ----------------------------------------------------------------- cursor glow (from V7) */
+/* Sits above the solid grounds; multiply keeps it a tint on paper, never a haze over text. */
+.v8-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  width: 720px;
+  height: 720px;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background: radial-gradient(
+    circle in oklab,
+    rgb(255 160 120 / 0.2),
+    rgb(122 108 240 / 0.08) 38%,
+    rgb(122 108 240 / 0) 68%
+  );
+  opacity: 0;
+  transition: opacity 1200ms var(--ease);
+  will-change: transform;
+}
+
+.v8-glow.is-on {
+  opacity: 0.5;
+}
+
+/* ----------------------------------------------------------------- reserve palette */
+/* Sienna (V4 Haze: amber into burnt sienna). Dormant backup — set data-palette="sienna" on .v8 to use it. */
+.v8[data-palette='sienna'] {
+  --tint: #ecd4ac;
+  --tone-warm: #d39b55;
+  --tone-mid: #b4602a;
+  --accent: #8e3a14;
+}

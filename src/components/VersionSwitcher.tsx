@@ -8,6 +8,7 @@ const VERSIONS = [
   { to: '/v5', label: 'Editorial' },
   { to: '/v6', label: 'Product' },
   { to: '/v7', label: 'Afterglow' },
+  { to: '/v8', label: 'Linework' },
 ]
 
 /** Floating switcher for comparing the homepage directions. */

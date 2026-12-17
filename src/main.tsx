@@ -12,6 +12,7 @@ import HomeV4 from '@/pages/HomeV4'
 import HomeV5 from '@/pages/HomeV5'
 import HomeV6 from '@/pages/HomeV6'
 import HomeV7 from '@/pages/HomeV7'
+import HomeV8 from '@/pages/HomeV8'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -28,6 +29,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="v5" element={<HomeV5 />} />
         <Route path="v6" element={<HomeV6 />} />
         <Route path="v7" element={<HomeV7 />} />
+        <Route path="v8" element={<HomeV8 />} />
       </Routes>
       <VersionSwitcher />
     </BrowserRouter>
