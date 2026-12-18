@@ -12,7 +12,7 @@ const go = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
   document.getElementById(id)?.focus({ preventScroll: true })
 }
 
-export function Nav() {
+export function Nav({ section }: { section: string }) {
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -20,23 +20,22 @@ export function Nav() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+  const here = (id: string) => (section === id ? 'location' : undefined)
 
   return (
     <header className={`v8-nav ${scrolled ? 'is-scrolled' : ''}`}>
-      <a href="#top" onClick={go('top')} className="v8-nav-name">
+      <a href="#top" onClick={go('top')} aria-current={here('')} className="v8-nav-name v8-pill">
         {profile.name}
       </a>
       <nav aria-label="Primary">
         <ul>
-          <li>
-            <a href="#work" data-nav="work" onClick={go('work')}>Work</a>
-          </li>
-          <li>
-            <a href="#approach" data-nav="approach" onClick={go('approach')}>Approach</a>
-          </li>
-          <li>
-            <a href="#contact" data-nav="contact" onClick={go('contact')}>Contact</a>
-          </li>
+          {(['work', 'approach', 'contact'] as const).map((id) => (
+            <li key={id}>
+              <a href={`#${id}`} aria-current={here(id)} onClick={go(id)} className="v8-pill">
+                {id[0].toUpperCase() + id.slice(1)}
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
     </header>
@@ -97,6 +96,7 @@ export function Opening() {
       <div ref={ref} className="v8-opening">
         <div className="v8-opening-stage" aria-hidden>
           <Field lit={lit} />
+          <span className="v8-hero-frost" />
           <span className="v8-hero-rule" />
           <span className="v8-hero-ink" />
         </div>
@@ -116,12 +116,13 @@ type Word = { text: string; lit?: boolean }
 
 /** Splits lines into letters; each letter knows its place in the sweep (--d, 0..1). */
 function Letters({ lines }: { lines: Word[][] }) {
+  const label = lines.map((words) => words.map((w) => w.text).join(' ')).join(' ')
   const total = lines.flat().reduce((n, w) => n + w.text.length, 0)
   let i = 0
   return (
     <>
       {lines.map((words, li) => (
-        <span key={li} className="v8-hero-line">
+        <span key={li} className="v8-hero-line" aria-hidden="true">
           {words.map((w, wi) => (
             <span key={wi} className="v8-word">
               {[...w.text].map((ch, ci) => {
@@ -140,6 +141,7 @@ function Letters({ lines }: { lines: Word[][] }) {
           ))}
         </span>
       ))}
+      <span className="sr-only">{label}</span>
     </>
   )
 }
@@ -166,7 +168,8 @@ function Hero({ lit }: { lit: boolean }) {
 /** The intro is lit word by word as the reader scrolls through it. */
 function Intro() {
   const ref = useRef<HTMLDivElement>(null)
-  const words = profile.intro.split(' ')
+  const paras = profile.intro.split('\n\n').map((para) => para.split(' '))
+  const words = paras.flat()
 
   useEffect(() => {
     const el = ref.current
@@ -201,13 +204,20 @@ function Intro() {
     <section className="v8-section v8-intro" data-ground="ink" aria-label="Introduction">
       <div ref={ref} className="v8-intro-track" style={{ '--n': words.length } as CSSProperties}>
         <div className="v8-intro-pin">
-          <p className="v8-intro-text">
-            {words.map((w, i) => (
-              <span key={i} style={{ '--i': i } as CSSProperties}>
-                {w}{' '}
-              </span>
-            ))}
-          </p>
+          <div className="v8-intro-text">
+            {paras.map((para, k) => {
+              const start = paras.slice(0, k).reduce((n, p) => n + p.length, 0)
+              return (
+                <p key={k}>
+                  {para.map((w, i) => (
+                    <span key={i} style={{ '--i': start + i } as CSSProperties}>
+                      {w}{' '}
+                    </span>
+                  ))}
+                </p>
+              )
+            })}
+          </div>
           <Clients />
         </div>
       </div>
@@ -215,11 +225,15 @@ function Intro() {
   )
 }
 
-/** V4's pinned plate, in linework: the drawing holds still while the four ideas scroll past it. */
+/**
+ * A pinned frame: the heading and a frosted card hold still while four invisible markers
+ * scroll past behind them. The markers drive the drawing (Plates) and which idea is shown.
+ */
 export function Approach() {
   const [head, headIn] = useInView<HTMLDivElement>(0.4)
   const [stage, stageIn] = useInView<HTMLDivElement>(0.2, '0px')
   const steps = useRef<(HTMLElement | null)[]>([])
+  const card = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
 
   useEffect(() => {
@@ -227,18 +241,17 @@ export function Approach() {
     const read = () => {
       raf = 0
       const mid = window.innerHeight * 0.55
+      const c = steps.current.map((el) => {
+        const r = el?.getBoundingClientRect()
+        return r ? r.top + r.height / 2 : 0
+      })
       let k = 0
-      let best = Infinity
-      steps.current.forEach((el, i) => {
-        if (!el) return
-        const r = el.getBoundingClientRect()
-        const d = Math.abs(r.top + r.height / 2 - mid)
-        if (d < best) {
-          best = d
-          k = i
-        }
+      c.forEach((y, i) => {
+        if (Math.abs(y - mid) < Math.abs(c[k] - mid)) k = i
       })
       setActive(k)
+      const p = (mid - c[0]) / (c[c.length - 1] - c[0] || 1)
+      card.current?.style.setProperty('--p', Math.min(1, Math.max(0, p)).toFixed(4))
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(read)
@@ -254,30 +267,41 @@ export function Approach() {
   }, [])
 
   return (
-    <section id="approach" tabIndex={-1} aria-labelledby="v8-approach-title" data-ground="peach" data-nav="approach" className="v8-section v8-approach">
-      <div ref={head} className={`v8-section-head v8-reveal ${headIn ? 'is-in' : ''}`}>
-        <h2 id="v8-approach-title" className="v8-h2">
-          How I lead
-        </h2>
-      </div>
+    <section id="approach" tabIndex={-1} aria-labelledby="v8-approach-title" data-ground="stone" data-nav="approach" className="v8-section v8-approach">
       <div className="v8-lead">
-        <div ref={stage} className="v8-lead-stage">
-          <Plates steps={steps} visible={stageIn} />
+        <div className="v8-lead-pin">
+          <div ref={head} className={`v8-section-head v8-reveal ${headIn ? 'is-in' : ''}`}>
+            <h2 id="v8-approach-title" className="v8-h2">
+              How I lead
+            </h2>
+          </div>
+          <div ref={card} className="v8-lead-card">
+            <div className="v8-lead-copy">
+              {whatIDo.map((p, i) => (
+                <article key={p.title} className={`v8-lead-step ${active === i ? 'is-on' : i < active ? 'is-past' : ''}`}>
+                  <span className="v8-lead-num" aria-hidden>
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <h3 className="v8-pillar-title">{p.title}</h3>
+                  {p.body.map((b) => (
+                    <p key={b}>{b}</p>
+                  ))}
+                </article>
+              ))}
+            </div>
+            <div ref={stage} className="v8-lead-stage">
+              <Plates steps={steps} visible={stageIn} />
+            </div>
+          </div>
         </div>
-        <div className="v8-lead-steps">
+        <div className="v8-lead-track" aria-hidden>
           {whatIDo.map((p, i) => (
-            <article
+            <span
               key={p.title}
               ref={(el) => {
                 steps.current[i] = el
               }}
-              className={`v8-lead-step ${active === i ? 'is-on' : ''}`}
-            >
-              <h3 className="v8-pillar-title">{p.title}</h3>
-              {p.body.map((b) => (
-                <p key={b}>{b}</p>
-              ))}
-            </article>
+            />
           ))}
         </div>
       </div>

@@ -179,7 +179,7 @@ function Hero({ lit }: { lit: boolean }) {
 /** The intro is lit word by word as the reader scrolls through it. */
 function Intro() {
   const ref = useRef<HTMLDivElement>(null)
-  const words = profile.intro.split(' ')
+  const words = profile.intro.split(/\s+/)
 
   useEffect(() => {
     const el = ref.current

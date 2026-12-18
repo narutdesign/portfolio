@@ -6,7 +6,7 @@ export const profile = {
   name: 'Narut Byrne',
   title: 'UX Design Director',
   intro:
-    'I am a hands-on design leader with fifteen years of experience turning complex challenges into meaningful products and services.',
+    'I am a hands-on design leader with over fifteen years of experience across fintech, healthcare, growth and branding.\n\nNow I guide global teams at Microsoft to craft AI experiences that customers value.',
   email: 'narutr@outlook.com',
   linkedin: 'https://www.linkedin.com/in/narut-byrne',
 }

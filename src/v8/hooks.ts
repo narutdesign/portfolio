@@ -38,7 +38,7 @@ export function scrollToId(id: string) {
   history.replaceState(null, '', `#${id}`)
 }
 
-const GROUNDS = { paper: '#F1EBE3', sheet: '#F8F4EE', peach: '#F3E6DC', lilac: '#ECE8F1', ink: '#17141F' } as const
+const GROUNDS = { paper: '#F1EBE3', sheet: '#FCFAF7', stone: '#F0ECE6', lilac: '#ECE8F1', ink: '#17141F' } as const
 
 /**
  * Sections paint their own solid grounds. Two bands read them: the section under the
@@ -46,6 +46,7 @@ const GROUNDS = { paper: '#F1EBE3', sheet: '#F8F4EE', peach: '#F3E6DC', lilac: '
  * of the viewport sets the active nav item.
  */
 export function useGround(root: RefObject<HTMLElement | null>) {
+  const [section, setSection] = useState('')
   useEffect(() => {
     const el = root.current
     if (!el || !('IntersectionObserver' in window)) return
@@ -54,6 +55,7 @@ export function useGround(root: RefObject<HTMLElement | null>) {
         for (const e of entries) {
           if (!e.isIntersecting) continue
           el.dataset.section = (e.target as HTMLElement).dataset.nav ?? ''
+          setSection(el.dataset.section)
         }
       },
       { rootMargin: '-50% 0px -50% 0px' },
@@ -78,4 +80,5 @@ export function useGround(root: RefObject<HTMLElement | null>) {
       top.disconnect()
     }
   }, [root])
+  return section
 }

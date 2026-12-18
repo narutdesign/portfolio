@@ -3,7 +3,8 @@ import { useMemo, type CSSProperties } from 'react'
 type Props = { active: boolean }
 /** t: the line's place on the tonal shift, clay (0) to ultramarine (1). */
 /** g: which part of a drawing the line belongs to (e.g. which ladder), for joining drawings together. */
-export type Line = { d: string; accent?: boolean; t?: number; g?: number }
+/** faint: a supporting line (a grid, a guide) drawn at lower strength. */
+export type Line = { d: string; accent?: boolean; faint?: boolean; t?: number; g?: number }
 
 /** Seeded so every visit draws the same composition. */
 function rng(seed: number) {
@@ -87,30 +88,58 @@ export function laddersLines(): Line[] {
   return out
 }
 
-/** Drive quality: a target, banded rings of string closing on one violet centre. */
+/**
+ * Drive quality: a page on the drawing board. Layout drafted in hairlines, construction lines
+ * running past the sheet, dimensions ticked off, and the button's corner set out with a compass.
+ * g 1 marks the rows the last ladder's rungs slide onto; g 3 and g 4 are the sheet's halves its rails bend into.
+ */
 export function qualityLines(): Line[] {
   const out: Line[] = []
-  const c = 200
-  const R = 178
-  const ring = (r: number) => `M${f(c - r)} ${c}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0`
-  const tone = (r: number) => 1 - r / R
-  for (const [r0, n] of [[146, 7], [98, 6], [52, 5]] as const) {
-    for (let k = 0; k < n; k++) {
-      const r = r0 + k * 2.2
-      out.push({ d: ring(r), t: tone(r) })
-    }
-  }
-  for (const off of [-1.4, 0, 1.4]) {
-    out.push({ d: `M${c + off} 14L${c + off} 386`, t: 0.5 })
-    out.push({ d: `M14 ${c + off}L386 ${c + off}`, t: 0.5 })
-  }
-  for (let i = 0; i < 72; i++) {
-    const a = (i / 72) * Math.PI * 2
-    const r2 = i % 18 === 0 ? 186 : i % 6 === 0 ? 178 : 172
-    out.push({ d: `M${f(c + 164 * Math.cos(a))} ${f(c + 164 * Math.sin(a))}L${f(c + r2 * Math.cos(a))} ${f(c + r2 * Math.sin(a))}`, t: 0.05 })
-  }
-  out.push({ d: ring(22), accent: true })
-  out.push({ d: ring(3), accent: true })
+  const L = 70
+  const R = 330
+  const T = 46
+  const B = 354
+  const mx = 94
+  const MX = 306
+  const ring = (x: number, y: number, r: number) => `M${f(x - r)} ${f(y)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0`
+  const rect = (x0: number, y0: number, x1: number, y1: number, r: number) =>
+    `M${f(x0 + r)} ${f(y0)}H${f(x1 - r)}a${r} ${r} 0 0 1 ${r} ${r}V${f(y1 - r)}a${r} ${r} 0 0 1 ${-r} ${r}H${f(x0 + r)}a${r} ${r} 0 0 1 ${-r} ${-r}V${f(y0 + r)}a${r} ${r} 0 0 1 ${r} ${-r}Z`
+
+  // The rows: header rule, heading, body copy, and the image's top and bottom carried out as guides.
+  out.push({ d: `M${L} 88H${R}`, t: 0.25, g: 1 })
+  for (const [y, x1, t] of [[220, 262, 0.4], [234, 222, 0.42]] as const)
+    for (const o of [-0.9, 0, 0.9]) out.push({ d: `M${mx} ${f(y + o)}H${x1}`, t, g: 1 })
+  for (const [y, x1] of [[258, MX], [270, 296], [282, 238]] as const) out.push({ d: `M${mx} ${y}H${x1}`, t: 0.5, g: 1 })
+  for (const y of [106, 198]) out.push({ d: `M30 ${y}H370`, t: 0.1, g: 1, faint: true })
+  // The margins, carried past the sheet.
+  for (const x of [mx, MX]) out.push({ d: `M${x} 370V30`, t: 0.1, g: 2, faint: true })
+
+  // The sheet, a few passes of the pencil, drawn as left and right halves (g 3, g 4) so the ladder's rails can bend into them.
+  const cx = (L + R) / 2
+  ;[0, 1.6, 3.2].forEach((o, k) => {
+    const r = 10 + o
+    const [l, rr, t, b] = [L - o, R + o, T - o, B + o]
+    out.push({ d: `M${f(cx)} ${f(t)}H${f(l + r)}a${f(r)} ${f(r)} 0 0 0 ${f(-r)} ${f(r)}V${f(b - r)}a${f(r)} ${f(r)} 0 0 0 ${f(r)} ${f(r)}H${f(cx)}`, t: 0.15 + k * 0.05, g: 3 })
+    out.push({ d: `M${f(cx)} ${f(t)}H${f(rr - r)}a${f(r)} ${f(r)} 0 0 1 ${f(r)} ${f(r)}V${f(b - r)}a${f(r)} ${f(r)} 0 0 1 ${f(-r)} ${f(r)}H${f(cx)}`, t: 0.15 + k * 0.05, g: 4 })
+  })
+  // Logo, struck with a compass; the nav.
+  out.push({ d: ring(mx + 8, 67, 8), t: 0.3 })
+  out.push({ d: `M${mx + 8} 55V79M${mx - 4} 67H${mx + 20}`, t: 0.3, faint: true })
+  for (const x of [232, 258, 284]) out.push({ d: `M${x} 67H${x + 18}`, t: 0.3 })
+  // The image placeholder: a frame and its cross.
+  ;[0, 1.4].forEach((o) => out.push({ d: rect(mx - o, 106 - o, MX + o, 198 + o, 4), t: 0.6 }))
+  out.push({ d: `M${mx} 106L${MX} 198M${MX} 106L${mx} 198`, t: 0.65, faint: true })
+
+  // Dimensions: the sheet's width above, the image's height beside.
+  out.push({ d: `M${L} 26H${R}M${L} 20V32M${R} 20V32`, t: 0.85 })
+  out.push({ d: `M352 106V198M346 106H358M346 198H358`, t: 0.85 })
+  // The button's corner set out with a compass: centre, radius, the full swing.
+  const by = 316
+  const br = 13
+  out.push({ d: ring(mx + br, by, br), t: 0.85, faint: true })
+  out.push({ d: `M${mx + br - 4} ${by}H${mx + br + 4}M${mx + br} ${by - 4}V${by + 4}M${mx + br} ${by}L${f(mx + br - br / Math.SQRT2)} ${f(by - br / Math.SQRT2)}`, t: 0.9 })
+  // The button: the accent, which unrolls into the bridge's deck.
+  out.push({ d: rect(mx, by - br, mx + 92, by + br, br), accent: true })
   return out
 }
 

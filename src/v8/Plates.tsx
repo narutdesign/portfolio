@@ -10,33 +10,38 @@ const PLATES = [
 ]
 const [CLARITY, LADDERS, QUALITY] = PLATES.map((p) => p.lines)
 
-/** Clarity's strings gather into the ground and the first ladder; the tallest ladder swirls into the target's rings. */
+/** Clarity's strings gather into the ground and the first ladder; the tallest ladder's rungs slide onto the page's rows. */
 const FIRST_LADDER = LADDERS.flatMap((l, i) => (l.g === -1 || l.g === 0 ? [i] : []))
 const GROWING = LADDERS.flatMap((l, i) => (l.g === 1 || l.g === 2 ? [i] : []))
 const LAST_LADDER = LADDERS.flatMap((l, i) => (l.g === 2 ? [i] : []))
-const RINGS = 18
 const MORPHS = Math.max(CLARITY.length, LAST_LADDER.length)
 
-/** Quality's inner ring (centre 200,200, r 22) uncoils into the bridges' deck (4→396 at y 280). */
-const RING = 22
-const DECK = { y: 280, len: 392 }
-const QUALITY_RING = QUALITY.length - 2
-const BRIDGES_DECK = PLATES[3].lines.length - 1
-
-/** An arc of constant curvature, hanging from its midpoint: a full ring when k = 1/r, a straight line at k = 0. */
-function uncoil(u: number) {
-  const k = (1 - u) / RING
-  const s = 2 * Math.PI * RING + (DECK.len - 2 * Math.PI * RING) * u
-  const my = 200 + RING + (DECK.y - 200 - RING) * u
-  let d = ''
-  for (let j = 0; j <= 64; j++) {
-    const a = s * (j / 64 - 0.5)
-    const x = k ? Math.sin(k * a) / k : a
-    const y = k ? -(1 - Math.cos(k * a)) / k : 0
-    d += `${j ? 'L' : 'M'}${(200 + x).toFixed(2)} ${(my + y).toFixed(2)}`
+const nums = (d: string) => (d.match(/[\d.]+/g) ?? []).map(Number)
+/** The page's rows, top to bottom. */
+const ROWS = QUALITY.flatMap((l, i) => (l.g === 1 ? [i] : [])).sort((a, b) => nums(QUALITY[a].d)[1] - nums(QUALITY[b].d)[1])
+/** The sheet's left and right halves, innermost pass first. */
+const SIDES = [3, 4].map((g) => QUALITY.flatMap((l, i) => (l.g === g ? [i] : [])))
+/** Each line of the last ladder and the line it slides onto: rungs keep their order down the page, rails bend into the sheet's sides. */
+const RAILS = [0, 1].map((s) =>
+  LAST_LADDER.filter((li) => {
+    const [x0, , x1] = nums(LADDERS[li].d)
+    return x0 === x1 && (x0 < 306) === (s === 0)
+  }).sort((a, b) => (nums(LADDERS[a].d)[0] - nums(LADDERS[b].d)[0]) * (s === 0 ? -1 : 1)),
+)
+const SETTLE = LAST_LADDER.map((li) => {
+  const [x0, y0, x1] = nums(LADDERS[li].d)
+  if (x0 === x1) {
+    const s = x0 < 306 ? 0 : 1
+    return SIDES[s][Math.min(SIDES[s].length - 1, RAILS[s].indexOf(li))]
   }
-  return d
-}
+  return ROWS[Math.round(((y0 - 58) / (318 - 58)) * (ROWS.length - 1))]
+})
+const SETTLED = new Set(SETTLE)
+const DRAWN = QUALITY.flatMap((_, i) => (SETTLED.has(i) ? [] : [i]))
+
+/** The page's button unrolls into the bridges' deck (4→396 at y 280). */
+const QUALITY_EDGE = QUALITY.findIndex((l) => l.accent)
+const BRIDGES_DECK = PLATES[3].lines.length - 1
 
 const clamp = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x)
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x))
@@ -46,7 +51,7 @@ const stagger = (x: number, at: number, w: number) => ease((x * (1 + w) - at) / 
 const tone = (l: Line, i: number, n: number) => l.t ?? i / Math.max(1, n - 1)
 
 type Pt = [number, number]
-const SAMPLES = 56
+const SAMPLES = 96
 function sample(p: SVGPathElement): Pt[] {
   const len = p.getTotalLength()
   return Array.from({ length: SAMPLES + 1 }, (_, j) => {
@@ -54,23 +59,24 @@ function sample(p: SVGPathElement): Pt[] {
     return [q.x, q.y]
   })
 }
-const toD = (pts: Pt[]) => pts.map(([x, y], j) => `${j ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join('')
-
-/** Angles around the target's centre, unwound so a line never jumps a full turn between neighbours. */
-function polar(pts: Pt[]) {
-  let prev = 0
-  return pts.map(([x, y], j) => {
-    let a = Math.atan2(y - 200, x - 200)
-    if (j) a += Math.round((prev - a) / (2 * Math.PI)) * 2 * Math.PI
-    prev = a
-    return [Math.hypot(x - 200, y - 200), a] as Pt
-  })
+/** Gaussian smoothing along a sequence, edges held; spreads tight corners into soft arcs. */
+function soften<T extends number[]>(v: T[], sigma: number): T[] {
+  if (sigma < 0.5) return v
+  const r = Math.ceil(sigma * 2.5)
+  const w = Array.from({ length: 2 * r + 1 }, (_, k) => Math.exp(-((k - r) ** 2) / (2 * sigma * sigma)))
+  const sum = w.reduce((a, b) => a + b, 0)
+  const n = v.length - 1
+  // Past either end, the line carries on straight (point reflection), so ends stay put.
+  const at = (i: number, c: number) =>
+    i < 0 ? 2 * v[0][c] - v[Math.min(n, -i)][c] : i > n ? 2 * v[n][c] - v[Math.max(0, 2 * n - i)][c] : v[i][c]
+  return v.map((_, i) => v[i].map((_, c) => w.reduce((acc, wk, k) => acc + wk * at(i + k - r, c), 0) / sum) as T)
 }
+const toD = (pts: Pt[]) => pts.map(([x, y], j) => `${j ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join('')
 
 /**
  * One continuous drawing, scrubbed by scroll: loose strings flow from the left into a clear line;
- * those strings gather into the first ladder and taller ladders grow beside it; the tallest swirls
- * round into the target; the target's centre uncoils into the bridge's deck.
+ * those strings gather into the first ladder and taller ladders grow beside it; the tallest slides
+ * into the rows of a drafted page; the page's button unrolls into the bridge's deck.
  */
 export default function Plates({ steps, visible }: { steps: RefObject<(HTMLElement | null)[]>; visible: boolean }) {
   const root = useRef<HTMLDivElement>(null)
@@ -114,19 +120,49 @@ export default function Plates({ steps, visible }: { steps: RefObject<(HTMLEleme
         bow: (((j * 0.618034) % 1) - 0.5) * 70,
       }
     })
-    // Last ladder → target: each string winds round the centre onto a ring, at least half a turn.
-    const swirl = LAST_LADDER.map((li, j) => {
-      const from = polar(sample(paths[1][li]))
-      const to = polar(sample(paths[2][j % RINGS]))
-      const mean = (q: Pt[]) => q.reduce((s, p) => s + p[1], 0) / q.length
-      const turn = Math.PI * 1.25 - (mean(to) - mean(from))
-      const shift = Math.ceil(turn / (2 * Math.PI)) * 2 * Math.PI
-      return {
-        from,
-        to: to.map(([r, a]) => [r, a + shift] as Pt),
-        t: [tone(LADDERS[li], li, LADDERS.length), tone(QUALITY[j % RINGS], j % RINGS, QUALITY.length)],
-      }
+    // Last ladder → page: each rung slides onto a row, each rail onto a margin.
+    const near = (a: Pt[], b: Pt[]) => {
+      const d = (p: Pt, q: Pt) => Math.hypot(p[0] - q[0], p[1] - q[1])
+      return d(a[0], b[0]) + d(a[SAMPLES], b[SAMPLES]) <= d(a[0], b[SAMPLES]) + d(a[SAMPLES], b[0]) ? b : [...b].reverse()
+    }
+    const settle = LAST_LADDER.map((li, j) => ({
+      from: sample(paths[1][li]),
+      // Each line bends the short way round, so its ends never cross over.
+      to: near(sample(paths[1][li]), sample(paths[2][SETTLE[j]])),
+      t: [tone(LADDERS[li], li, LADDERS.length), tone(QUALITY[SETTLE[j]], SETTLE[j], QUALITY.length)],
+    }))
+    // Page → bridge: the button's outline unwinds. Its turning is relaxed to nothing while it
+    // stretches to the deck's length, so it opens like a loop of string pulled straight.
+    // Walk the outline anticlockwise from its bottom-left, so it curls up towards the deck as it opens.
+    const loop = sample(paths[2][QUALITY_EDGE]).slice(0, SAMPLES).reverse()
+    const [bx, by] = [Math.min(...loop.map((p) => p[0])) + 13, Math.max(...loop.map((p) => p[1]))]
+    const k0 = loop.reduce((m, p, k) => (Math.hypot(p[0] - bx, p[1] - by) < Math.hypot(loop[m][0] - bx, loop[m][1] - by) ? k : m), 0)
+    const edge = [...loop.slice(k0), ...loop.slice(0, k0 + 1)]
+    const segs = edge.slice(1).map(([x, y], k) => {
+      const [px, py] = edge[k]
+      return { len: Math.hypot(x - px, y - py), a: Math.atan2(y - py, x - px) }
     })
+    for (let k = 1; k < segs.length; k++) {
+      while (segs[k].a - segs[k - 1].a > Math.PI) segs[k].a -= 2 * Math.PI
+      while (segs[k].a - segs[k - 1].a < -Math.PI) segs[k].a += 2 * Math.PI
+    }
+    // The same turning spread evenly along the loop, so it opens as one soft arc rather than at its corners.
+    const softA = soften(segs.map((g) => [g.a - segs[0].a]), SAMPLES / 7).map(([a]) => a)
+    const mid = edge.reduce<Pt>((m, p) => [m[0] + p[0] / edge.length, m[1] + p[1] / edge.length], [0, 0])
+    // Shape first, then place it: its centre glides from the button to the middle of the deck.
+    const unwind = (e: number) => {
+      const out: Pt[] = [[0, 0]]
+      const k = ease(e * 4)
+      segs.forEach(({ len, a }, j) => {
+        const l = len + (392 / SAMPLES - len) * e
+        const h = (a - segs[0].a + (softA[j] - a + segs[0].a) * k) * (1 - e)
+        const [x, y] = out[out.length - 1]
+        out.push([x + Math.cos(h) * l, y + Math.sin(h) * l])
+      })
+      const c = out.reduce<Pt>((m, p) => [m[0] + p[0] / out.length, m[1] + p[1] / out.length], [0, 0])
+      const [tx, ty] = [mid[0] + (200 - mid[0]) * e - c[0], mid[1] + (280 - mid[1]) * e - c[1]]
+      return out.map(([x, y]) => [x + tx, y + ty] as Pt)
+    }
 
     const target = () => {
       const mid = window.innerHeight * 0.55
@@ -191,13 +227,12 @@ export default function Plates({ steps, visible }: { steps: RefObject<(HTMLEleme
       })
       plates[1].classList.toggle('is-in', still ? !!on(1) : A >= 1 && G >= 1 && L <= 0)
 
-      // Quality: the rings arrive by the swirl; the crosshair and ticks draw in around them.
-      const nq = paths[2].length
+      // Quality: the lines the ladder lands on appear as it lands; the rest draw in around them.
       paths[2].forEach((p, i) => {
-        let inn = still ? on(2) : i < RINGS ? (B >= 1 ? 1 : 0) : stagger(Q, (i - RINGS) / (nq - RINGS), 0.4)
-        let out = still ? 0 : stagger(E, i / nq, 0.4)
-        // The inner ring is carried away by the uncoiling line rather than erased.
-        if (i === QUALITY_RING) {
+        let inn = still ? on(2) : SETTLED.has(i) ? (B >= 1 ? 1 : 0) : stagger(Q, DRAWN.indexOf(i) / DRAWN.length, 0.4)
+        let out = still ? 0 : stagger(E, i / paths[2].length, 0.4)
+        // The button is carried away by the unrolling line rather than erased.
+        if (i === QUALITY_EDGE) {
           inn = U > 0 ? 0 : inn
           out = 0
         }
@@ -214,7 +249,8 @@ export default function Plates({ steps, visible }: { steps: RefObject<(HTMLEleme
       plates.forEach((p, k) => (p.style.visibility = shown[k] ? '' : 'hidden'))
 
       link.style.visibility = U > 0 ? '' : 'hidden'
-      if (U > 0) link.setAttribute('d', uncoil(U))
+      if (U > 0)
+        link.setAttribute('d', toD(unwind(ease(U))))
 
       // The joins between drawings.
       morphs.forEach((m, j) => {
@@ -233,17 +269,18 @@ export default function Plates({ steps, visible }: { steps: RefObject<(HTMLEleme
           )
           t = s.t[0] + (s.t[1] - s.t[0]) * ease(u)
           fade = ease(u)
-        } else if (B > 0 && B < 1 && j < swirl.length) {
-          const s = swirl[j]
-          const u = clamp(B * 1.4 - 0.4 * (j / swirl.length))
+        } else if (B > 0 && B < 1 && j < settle.length) {
+          const s = settle[j]
+          const u = clamp(B * 1.3 - 0.3 * (j / settle.length))
+          // The fold is softened most mid-way, so rails bow round rather than crease.
           d = toD(
-            s.from.map(([r, a], q) => {
-              const e = ease(u * 1.6 - 0.6 * (q / SAMPLES))
-              const [r1, a1] = s.to[q]
-              const rr = r + (r1 - r) * e
-              const aa = a + (a1 - a) * e
-              return [200 + rr * Math.cos(aa), 200 + rr * Math.sin(aa)] as Pt
-            }),
+            soften(
+              s.from.map(([x, y], q) => {
+                const e = ease(u * 1.08 - 0.08 * (q / SAMPLES))
+                return [x + (s.to[q][0] - x) * e, y + (s.to[q][1] - y) * e] as Pt
+              }),
+              Math.sin(Math.PI * clamp(u)) * SAMPLES * 0.09,
+            ),
           )
           t = s.t[0] + (s.t[1] - s.t[0]) * ease(u)
           fade = ease(u)
@@ -301,7 +338,7 @@ export default function Plates({ steps, visible }: { steps: RefObject<(HTMLEleme
                   key={i}
                   d={l.d}
                   pathLength={1}
-                  className={l.accent ? 'is-accent' : undefined}
+                  className={l.accent ? 'is-accent' : l.faint ? 'is-faint' : undefined}
                   style={{ '--i': i, '--t': tone(l, i, lines.length).toFixed(3) } as CSSProperties}
                 />
               ))}

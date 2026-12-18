@@ -66,7 +66,7 @@ export default function Voices() {
             type="button"
             aria-pressed={i === index}
             aria-label={`Quote from ${t.name}`}
-            className={i === index ? 'is-on' : ''}
+            className="v8-pill"
             onClick={() => {
               setAuto(false)
               setIndex(i)
@@ -77,7 +77,7 @@ export default function Voices() {
               <span
                 key={index}
                 aria-hidden
-                className={`v8-names-timer ${paused || !inView ? 'is-paused' : ''}`}
+                className={`v8-sr v8-names-timer ${paused || !inView ? 'is-paused' : ''}`}
                 style={{ animationDuration: `${INTERVAL}ms` }}
                 onAnimationEnd={() => setIndex((index + 1) % testimonials.length)}
               />

@@ -11,7 +11,7 @@ import { useGround } from "@/v8/hooks";
 /** V8 "Linework": one ink on porcelain; hairlines are the only ornament. */
 export default function HomeV8() {
   const root = useRef<HTMLDivElement>(null);
-  useGround(root);
+  const section = useGround(root);
   useEffect(() => {
     document.title = `${profile.name} — ${profile.title}`;
     const root = document.documentElement;
@@ -30,7 +30,7 @@ export default function HomeV8() {
         Skip to content
       </a>
       <Glow />
-      <Nav />
+      <Nav section={section} />
       <main id="main">
         <Opening />
         <Work />
