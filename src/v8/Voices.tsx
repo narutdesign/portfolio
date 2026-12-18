@@ -18,7 +18,7 @@ export default function Voices() {
     <section
       ref={ref}
       id="voices"
-      data-ground="sheet"
+      data-ground="lilac"
       data-nav="approach"
       aria-labelledby="v8-voices-title"
       className={`v8-section v8-voices v8-reveal ${inView ? 'is-in' : ''}`}

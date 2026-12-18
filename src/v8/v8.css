@@ -407,7 +407,7 @@
   z-index: 1;
   padding-block: 0;
   /* Rises into the opening while the ink fills, so the text follows straight on. */
-  --lap: 60svh;
+  --lap: 100svh;
   margin-top: calc(var(--lap) * -1);
   --ink: #f1ebe3;
   --fg: #f1ebe3;
@@ -1381,11 +1381,13 @@
 }
 
 /* ----------------------------------------------------------------- grounds */
-/* Two grounds, alternating as stacked sheets: paper (hero, intro, approach) and a lighter
-   sheet (work, voices). Each section rises over the last on a rounded edge; contact is ink. */
+/* Stacked sheets, each section rising over the last on a rounded edge. Work is a neutral
+   sheet; approach and voices take faint washes from the line's peach and violet ends. */
 .v8 {
   --paper: #f1ebe3;
   --sheet: #f8f4ee;
+  --peach: #f3e6dc;
+  --lilac: #ece8f1;
   --night: #17141f;
   overflow-x: clip;
 }
@@ -1409,13 +1411,16 @@
     0 -20px 40px -32px rgb(29 26 43 / 0.12);
 }
 
-.v8-work,
-.v8-voices {
+.v8-work {
   --ground: var(--sheet);
 }
 
 .v8-approach {
-  --ground: var(--paper);
+  --ground: var(--peach);
+}
+
+.v8-voices {
+  --ground: var(--lilac);
 }
 
 .v8-nav ul a {
@@ -1494,6 +1499,14 @@
 
 .v8[data-under='sheet'] .v8-nav {
   --nav-bg: rgb(248 244 238 / 0.5);
+}
+
+.v8[data-under='peach'] .v8-nav {
+  --nav-bg: rgb(243 230 220 / 0.5);
+}
+
+.v8[data-under='lilac'] .v8-nav {
+  --nav-bg: rgb(236 232 241 / 0.5);
 }
 
 .v8[data-under='ink'] .v8-nav {

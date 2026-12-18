@@ -110,7 +110,7 @@ export function Opening() {
 /** Where on the opening's track the line starts to open into ink. */
 const OPEN_AT = 0.68
 // The ink is full before the pin releases, so the intro can rise straight in.
-const OPEN_TO = 0.85
+const OPEN_TO = 0.8
 
 type Word = { text: string; lit?: boolean }
 
@@ -254,7 +254,7 @@ export function Approach() {
   }, [])
 
   return (
-    <section id="approach" tabIndex={-1} aria-labelledby="v8-approach-title" data-ground="paper" data-nav="approach" className="v8-section v8-approach">
+    <section id="approach" tabIndex={-1} aria-labelledby="v8-approach-title" data-ground="peach" data-nav="approach" className="v8-section v8-approach">
       <div ref={head} className={`v8-section-head v8-reveal ${headIn ? 'is-in' : ''}`}>
         <h2 id="v8-approach-title" className="v8-h2">
           How I lead

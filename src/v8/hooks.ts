@@ -38,7 +38,7 @@ export function scrollToId(id: string) {
   history.replaceState(null, '', `#${id}`)
 }
 
-const GROUNDS = { paper: '#F1EBE3', sheet: '#F8F4EE', ink: '#17141F' } as const
+const GROUNDS = { paper: '#F1EBE3', sheet: '#F8F4EE', peach: '#F3E6DC', lilac: '#ECE8F1', ink: '#17141F' } as const
 
 /**
  * Sections paint their own solid grounds. Two bands read them: the section under the
