@@ -97,6 +97,8 @@ export type Project = {
   title: string
   client: string
   years: string
+  /** Five words at most, for the homepage list. */
+  summary: string
   sector: string
   role: string
   disciplines: string[]
@@ -115,10 +117,11 @@ export const projects: Project[] = [
     title: 'Flagship case study',
     client: 'Client name',
     years: '2025–2026',
+    summary: 'Placeholder one-line project summary',
     sector: 'Sector',
     role: 'Design Director',
     disciplines: ['UX leadership', 'Product strategy'],
-    hero: img('images/flagship-hero.svg'),
+    hero: img('images/placeholder-1.jpg'),
     logo: img('images/client-m.svg'),
     intro: {
       heading: 'Placeholder',
@@ -136,6 +139,7 @@ export const projects: Project[] = [
   },
   {
     "slug": "future-of-finance",
+    "summary": "Autonomous AI for finance teams",
     "title": "Future of finance",
     "client": "Microsoft AI",
     "years": "2024–2025",
@@ -205,6 +209,7 @@ export const projects: Project[] = [
   },
   {
     "slug": "lifecycle-of-growth",
+    "summary": "Right value, right time",
     "title": "Lifecycle of growth",
     "client": "Microsoft Office",
     "years": "2021–2024",
@@ -275,6 +280,7 @@ export const projects: Project[] = [
   },
   {
     "slug": "healthcare-revolution",
+    "summary": "A digital vision for the NHS",
     "title": "Healthcare revolution",
     "client": "NHS",
     "years": "2020",
@@ -345,6 +351,7 @@ export const projects: Project[] = [
   },
   {
     "slug": "newly-minted-bank",
+    "summary": "Create homegrown digital bank",
     "title": "Newly minted bank",
     "client": "Payzone",
     "years": "2018",
@@ -412,4 +419,30 @@ export const projects: Project[] = [
       "There were lots of learning on this project. I learnt how to be an effective product manager, how to manage UX process with both internal and external stakeholders and most importantly, how product, branding and content design can be brought together holistically."
     ]
   }
+]
+
+/** Placeholder personal projects until the real ones are written up. */
+const personal = (slug: string, title: string, sector: string, years: string, n: number, summary: string): Project => ({
+  slug,
+  title,
+  client: 'Personal project',
+  years,
+  summary: 'Placeholder personal project summary',
+  sector,
+  role: 'Designer & maker',
+  disciplines: [sector],
+  hero: img(`images/placeholder-${n + 1}.jpg`),
+  logo: img('images/client-m.svg'),
+  intro: { heading: 'Placeholder', body: [summary] },
+  sections: [{ heading: 'Section heading', body: ['Placeholder section copy.'] }],
+  quote: null,
+  metrics: [],
+  learnt: ['Placeholder reflection on what was learnt.'],
+})
+
+export const personalProjects: Project[] = [
+  personal('side-project-one', 'Side project one', 'Product design', '2026', 1, 'Placeholder summary for a personal project: what sparked it and what it explores.'),
+  personal('side-project-two', 'Side project two', 'Type & illustration', '2025', 2, 'Placeholder summary for a personal project: the idea, the craft and what came of it.'),
+  personal('side-project-three', 'Side project three', 'Creative coding', '2024', 3, 'Placeholder summary for a personal project: an experiment and what it taught me.'),
+  personal('side-project-four', 'Side project four', 'Photography', '2023', 4, 'Placeholder summary for a personal project: a body of work made for the love of it.'),
 ]

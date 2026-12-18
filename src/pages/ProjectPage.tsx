@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { projects, type Section } from '@/data/content'
+import { personalProjects, projects as work, type Section } from '@/data/content'
 
 function Body({ section }: { section: Section }) {
   return section.body.map((b) => <p key={b} className="mb-4 text-lg text-muted-foreground">{b}</p>)
@@ -11,6 +11,7 @@ function Body({ section }: { section: Section }) {
 
 export default function ProjectPage() {
   const { slug } = useParams()
+  const projects = work.some((p) => p.slug === slug) ? work : personalProjects
   const index = projects.findIndex((p) => p.slug === slug)
   if (index < 0) return <Navigate to="/" replace />
   const p = projects[index]

@@ -1,0 +1,316 @@
+/* ----------------------------------------------------------------- case study */
+/* The homepage's system read top to bottom: paper for the story, a sheet for the brief,
+   square plates on the warm surface, stone for the outcome and the ink close. */
+
+.v8-case main > section {
+  position: relative;
+  isolation: isolate;
+  padding-inline: calc(max(0px, (100% - var(--max)) / 2) + var(--gx));
+  background: var(--ground);
+}
+
+.v8-case main > section + section:not(.v8-contact) {
+  box-shadow:
+    0 -1px 0 rgb(29 26 43 / 0.06),
+    0 -20px 40px -32px rgb(29 26 43 / 0.12);
+}
+
+.v8-case [data-ground='paper'] { --ground: var(--paper); }
+.v8-case [data-ground='sheet'] { --ground: var(--sheet); }
+.v8-case [data-ground='stone'] { --ground: var(--stone); }
+.v8-case [data-ground='lilac'] { --ground: var(--lilac); }
+
+.v8-case-band {
+  padding-block: clamp(96px, 15vh, 176px);
+}
+
+/* Two columns, as in How I lead: the heading holds the left, the prose reads on the right. */
+.v8-case-split {
+  display: grid;
+  gap: 20px clamp(48px, 6vw, 96px);
+}
+
+@media (min-width: 900px) {
+  .v8-case-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+  }
+}
+
+.v8-case-prose {
+  display: grid;
+  gap: 1em;
+  max-width: 56ch;
+  color: var(--body);
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* --------------------------------------------------------------- hero */
+.v8-case-hero {
+  padding-block: calc(76px + clamp(56px, 12vh, 140px)) clamp(64px, 10vh, 120px);
+}
+
+.v8-case-head {
+  display: grid;
+  margin-bottom: clamp(48px, 8vh, 96px);
+}
+
+.v8-case-eyebrow {
+  color: var(--muted);
+}
+
+.v8-case-title {
+  margin-top: 20px;
+  font-size: clamp(2.75rem, 0.9rem + 6.4vw, 7rem);
+  font-weight: var(--fw-voice);
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.v8-case-lit {
+  background: linear-gradient(90deg, var(--tone-warm), var(--tone-mid) 50%, var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Keeps the descenders inside the clipped light. */
+  padding-bottom: 0.08em;
+}
+
+.v8-case-summary {
+  margin-top: clamp(20px, 3vh, 32px);
+  max-width: 32ch;
+  color: var(--body);
+  font-size: var(--fs-voice);
+  font-weight: var(--fw-voice);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.v8-case-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 24px clamp(24px, 4vw, 64px);
+  margin-top: clamp(40px, 7vh, 80px);
+}
+
+.v8-case-facts dt,
+.v8-case-metrics dt {
+  color: var(--muted);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.v8-case-facts dd {
+  margin-top: 6px;
+  color: var(--fg);
+  font-size: var(--fs-small);
+}
+
+/* --------------------------------------------------------------- plates */
+/* Square plates on the warm surface; each settles from a slight zoom as it arrives. */
+.v8-plate {
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.v8-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 900ms var(--ease),
+    transform 1600ms var(--ease);
+}
+
+.v8-plate.is-in img {
+  opacity: 1;
+  transform: none;
+}
+
+/* Phones and square pieces sit inside the plate with air around them. */
+.v8-plate.is-tall {
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 4vw, 64px);
+}
+
+.v8-plate.is-tall img {
+  width: auto;
+  max-width: 100%;
+  max-height: min(70vh, 640px);
+}
+
+/* --------------------------------------------------------------- chapters */
+.v8-case-chapters {
+  display: grid;
+  gap: clamp(120px, 18vh, 220px);
+  padding-block: clamp(112px, 18vh, 220px);
+}
+
+.v8-case-chapter {
+  display: grid;
+  gap: clamp(16px, 2vw, 24px);
+}
+
+.v8-case-chapter > .v8-case-split {
+  margin-bottom: clamp(32px, 5vh, 56px);
+}
+
+.v8-case-chapter-head {
+  display: grid;
+  gap: 14px;
+}
+
+.v8-case-chapter-head .v8-lead-num {
+  color: var(--accent);
+}
+
+.v8-case-row {
+  display: grid;
+  gap: clamp(16px, 2vw, 24px);
+}
+
+@media (min-width: 720px) {
+  .v8-case-row {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  }
+}
+
+.v8-case-row .v8-plate:not(.is-tall) {
+  display: grid;
+  align-items: center;
+}
+
+/* --------------------------------------------------------------- quote */
+.v8-case-quote blockquote {
+  display: grid;
+  gap: 28px;
+  max-width: 1000px;
+}
+
+.v8-case-quote p {
+  font-size: var(--fs-voice);
+  font-weight: var(--fw-voice);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.v8-case-quote footer {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+/* --------------------------------------------------------------- outcome */
+.v8-case-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 40px clamp(24px, 4vw, 64px);
+  margin-top: clamp(40px, 7vh, 72px);
+}
+
+.v8-case-metrics div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 12px;
+}
+
+.v8-case-metrics dd {
+  color: var(--fg);
+  font-size: clamp(3rem, 1.6rem + 4vw, 5.5rem);
+  font-weight: var(--fw-voice);
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.v8-case-learnt {
+  margin-top: clamp(96px, 14vh, 160px);
+}
+
+/* --------------------------------------------------------------- next */
+.v8-case-next-link {
+  display: grid;
+  gap: 16px clamp(48px, 6vw, 96px);
+  align-items: end;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.v8-case-next-link * {
+  cursor: pointer;
+}
+
+.v8-case-next-link .v8-label {
+  color: var(--muted);
+}
+
+.v8-case-next-title {
+  font-size: clamp(2.25rem, 1rem + 4.4vw, 5rem);
+  font-weight: var(--fw-voice);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  transition: color 400ms var(--ease);
+}
+
+.v8-case-next-lede {
+  color: var(--body);
+  font-size: var(--fs-lead);
+}
+
+.v8-case-next-media {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: var(--surface);
+}
+
+.v8-case-next-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1200ms var(--ease);
+}
+
+.v8-case-next-link:hover .v8-case-next-title,
+.v8-case-next-link:focus-visible .v8-case-next-title {
+  color: var(--accent);
+}
+
+.v8-case-next-link:hover .v8-case-next-media img {
+  transform: scale(1.03);
+}
+
+@media (min-width: 900px) {
+  .v8-case-next-link {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .v8-case-next-media {
+    grid-column: 2;
+    grid-row: 1 / 4;
+  }
+
+  .v8-case-next-link > :not(.v8-case-next-media) {
+    grid-column: 1;
+  }
+
+  .v8-case-next-lede {
+    align-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-plate img {
+    opacity: 1;
+    transform: none;
+  }
+}

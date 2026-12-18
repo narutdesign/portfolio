@@ -24,6 +24,16 @@ export default function HomeV8() {
     };
   }, []);
 
+  // Arriving from a case study at /v8#id: land on the section once the pinned frames have their height.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const land = () => document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
+    const t = [80, 400].map((ms) => window.setTimeout(land, ms));
+    document.fonts?.ready.then(land);
+    return () => t.forEach(clearTimeout);
+  }, []);
+
   return (
     <div ref={root} id="top" tabIndex={-1} className="v8" data-ground="paper">
       <a href="#main" className="v8-skip">

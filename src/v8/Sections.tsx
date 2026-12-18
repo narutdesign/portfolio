@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { Link } from 'react-router'
 import { clients, profile, whatIDo } from '@/data/content'
 import Field from './Field'
 import Plates from './Plates'
@@ -12,7 +13,8 @@ const go = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
   document.getElementById(id)?.focus({ preventScroll: true })
 }
 
-export function Nav({ section }: { section: string }) {
+/** On the homepage the links scroll in place; elsewhere (`away`) they lead back to it. */
+export function Nav({ section, away = false }: { section: string; away?: boolean }) {
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -24,16 +26,28 @@ export function Nav({ section }: { section: string }) {
 
   return (
     <header className={`v8-nav ${scrolled ? 'is-scrolled' : ''}`}>
-      <a href="#top" onClick={go('top')} aria-current={here('')} className="v8-nav-name v8-pill">
-        {profile.name}
-      </a>
+      {away ? (
+        <Link to="/v8" className="v8-nav-name v8-pill" data-label="N" aria-label={`${profile.name}, home`}>
+          N
+        </Link>
+      ) : (
+        <a href="#top" onClick={go('top')} aria-current={here('')} className="v8-nav-name v8-pill" data-label="N" aria-label={profile.name}>
+          N
+        </a>
+      )}
       <nav aria-label="Primary">
         <ul>
           {(['work', 'approach', 'contact'] as const).map((id) => (
             <li key={id}>
-              <a href={`#${id}`} aria-current={here(id)} onClick={go(id)} className="v8-pill">
-                {id[0].toUpperCase() + id.slice(1)}
-              </a>
+              {away && id !== 'contact' ? (
+                <Link to={`/v8#${id}`} className="v8-pill" data-label={id[0].toUpperCase() + id.slice(1)}>
+                  {id[0].toUpperCase() + id.slice(1)}
+                </Link>
+              ) : (
+                <a href={`#${id}`} aria-current={here(id)} onClick={go(id)} className="v8-pill" data-label={id[0].toUpperCase() + id.slice(1)}>
+                  {id[0].toUpperCase() + id.slice(1)}
+                </a>
+              )}
             </li>
           ))}
         </ul>
@@ -348,9 +362,8 @@ export function Contact() {
     <section ref={ref} id="contact" data-nav="contact" data-ground="ink" tabIndex={-1} aria-labelledby="v8-contact-title" className={`v8-contact ${inView ? 'is-in' : ''}`}>
       <div className="v8-contact-inner">
         <h2 id="v8-contact-title" className="v8-display v8-contact-title">
-          Let’s talk.
+          Let’s <span className="v8-contact-lit">talk.</span>
         </h2>
-        <span className="v8-contact-thread" aria-hidden="true" />
         <ul className="v8-contact-links">
           <li>
             <a className="v8-contact-link" href={`mailto:${profile.email}`}>

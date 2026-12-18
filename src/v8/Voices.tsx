@@ -67,6 +67,7 @@ export default function Voices() {
             aria-pressed={i === index}
             aria-label={`Quote from ${t.name}`}
             className="v8-pill"
+            data-label={t.name}
             onClick={() => {
               setAuto(false)
               setIndex(i)

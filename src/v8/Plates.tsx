@@ -110,21 +110,31 @@ export default function Plates({ steps, visible }: { steps: RefObject<(HTMLEleme
     const x1 = Math.max(...starts)
     const delay = starts.map((x) => ((x - x0) / (x1 - x0 || 1)) * 0.45)
 
-    // Clarity → first ladder: each string is pulled onto a ladder line, bowing a little as it goes.
-    const gather = CLARITY.map((l, j) => {
-      const to = FIRST_LADDER[j % FIRST_LADDER.length]
-      return {
-        from: sample(paths[0][j]),
-        to: sample(paths[1][to]),
-        t: [tone(l, j, CLARITY.length), tone(LADDERS[to], to, LADDERS.length)],
-        bow: (((j * 0.618034) % 1) - 0.5) * 70,
-      }
-    })
-    // Last ladder → page: each rung slides onto a row, each rail onto a margin.
     const near = (a: Pt[], b: Pt[]) => {
       const d = (p: Pt, q: Pt) => Math.hypot(p[0] - q[0], p[1] - q[1])
       return d(a[0], b[0]) + d(a[SAMPLES], b[SAMPLES]) <= d(a[0], b[SAMPLES]) + d(a[SAMPLES], b[0]) ? b : [...b].reverse()
     }
+    // Clarity → first ladder: the strings keep their order down the fan, so neighbours land together
+    // on the same line, top lines on the top rungs, the lowest on the ground; none cross on the way.
+    const meanY = (pts: Pt[]) => pts.reduce((s, p) => s + p[1], 0) / pts.length
+    const meanX = (pts: Pt[]) => pts.reduce((s, p) => s + p[0], 0) / pts.length
+    const firstPts = new Map(FIRST_LADDER.map((i) => [i, sample(paths[1][i])]))
+    const firstOrder = [...FIRST_LADDER].sort(
+      (a, b) => meanY(firstPts.get(a)!) - meanY(firstPts.get(b)!) || meanX(firstPts.get(a)!) - meanX(firstPts.get(b)!),
+    )
+    const gather = CLARITY.map((l, j) => {
+      const to = firstOrder[Math.floor((j * firstOrder.length) / CLARITY.length)]
+      const y = 148 + (j / (CLARITY.length - 1)) * 104
+      // The clear state between: the tangle combed out into straight, parallel lines.
+      const comb = Array.from({ length: SAMPLES + 1 }, (_, q) => [40 + (320 * q) / SAMPLES, y] as Pt)
+      return {
+        from: sample(paths[0][j]),
+        comb,
+        to: near(comb, firstPts.get(to)!),
+        t: [tone(l, j, CLARITY.length), tone(LADDERS[to], to, LADDERS.length)],
+      }
+    })
+    // Last ladder → page: each rung slides onto a row, each rail onto a margin.
     const settle = LAST_LADDER.map((li, j) => ({
       from: sample(paths[1][li]),
       // Each line bends the short way round, so its ends never cross over.
@@ -259,13 +269,22 @@ export default function Plates({ steps, visible }: { steps: RefObject<(HTMLEleme
         let fade = 0
         if (A > 0 && A < 1) {
           const s = gather[j]
-          const u = clamp(A * 1.4 - 0.4 * (j / gather.length))
+          const u = clamp(A * 1.3 - 0.3 * (j / gather.length))
+          // First the tangle combs straight, then the straight lines fold onto the ladder. Each step is
+          // softened most mid-way, so lines relax and bow rather than snap.
+          const u1 = clamp(u / 0.5)
+          const u2 = clamp((u - 0.5) / 0.5)
+          const e1 = ease(u1)
           d = toD(
-            s.from.map(([x, y], q) => {
-              const e = ease(u * 1.6 - 0.6 * (q / SAMPLES))
-              const [x1, y1] = s.to[q]
-              return [x + (x1 - x) * e, y + (y1 - y) * e + Math.sin(Math.PI * e) * s.bow] as Pt
-            }),
+            soften(
+              s.from.map(([x, y], q) => {
+                const [cx, cy] = s.comb[q]
+                const [mx, my] = [x + (cx - x) * e1, y + (cy - y) * e1]
+                const e2 = ease(u2 * 1.15 - 0.15 * (q / SAMPLES))
+                return [mx + (s.to[q][0] - mx) * e2, my + (s.to[q][1] - my) * e2] as Pt
+              }),
+              (Math.sin(Math.PI * u1) * 0.12 + Math.sin(Math.PI * u2) * 0.09) * SAMPLES,
+            ),
           )
           t = s.t[0] + (s.t[1] - s.t[0]) * ease(u)
           fade = ease(u)

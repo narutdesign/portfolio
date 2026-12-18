@@ -6,6 +6,25 @@
   initial-value: #f1ebe3;
 }
 
+/* Typed so the Work section can fade between paper and ink. */
+@property --fg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1d1a2b;
+}
+
+@property --body {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2f2a3a;
+}
+
+@property --muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #4d4757;
+}
+
 @property --v8-reveal {
   syntax: '<percentage>';
   inherits: false;
@@ -196,9 +215,20 @@
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
 }
 
-.v8-nav-name {
-  letter-spacing: -0.01em;
-  white-space: nowrap;
+/* The name is a single bold N, always in ink. */
+.v8 .v8-nav-name.v8-pill {
+  color: var(--fg);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* On desktop the header spans the window, 40px in from each edge, not the content column. */
+@media (min-width: 900px) {
+  .v8-nav {
+    padding-inline: 40px;
+  }
 }
 
 .v8-nav ul {
@@ -501,71 +531,373 @@
 }
 
 /* ----------------------------------------------------------------- work */
-.v8-featured {
-  display: block;
-  margin-bottom: clamp(72px, 12vh, 140px);
+/* The How I lead frame: heading and list pinned, scroll moves through the projects.
+   The chosen project's image runs to the right edge, up under the header. */
+.v8-work {
+  overflow: clip;
+  --bleed: calc(max(0px, (100vw - var(--max)) / 2) + var(--gx));
 }
 
-.v8-featured-media {
+/* The frame fills the whole section and pins at the very top, so the image runs from the
+   section's top edge to its bottom edge with nothing between. */
+.v8-work.v8-section {
+  padding-block: 0;
+}
+
+.v8-work .v8-lead-pin {
+  --pad: clamp(20px, 4vh, 48px);
+  top: 0;
+  height: 100svh;
+  padding-block: calc(var(--nav-h) + var(--pad) + var(--lift)) var(--pad);
+}
+
+.v8-work .v8-lead-track {
+  padding-top: calc(55svh - var(--step) / 2);
+}
+
+/* Personal's light, as in the intro: a violet bloom over the heading, warmth low on the list,
+   a touch from above. It travels with the pinned frame and breathes slowly. */
+.v8-work .v8-lead-pin::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(48% 55% at 22% 30%, rgb(140 120 255 / 0.12), transparent 72%),
+    radial-gradient(34% 38% at 12% 78%, rgb(240 110 60 / 0.064), transparent 70%),
+    radial-gradient(90% 40% at 40% 0%, rgb(180 165 255 / 0.048), transparent 70%);
+  opacity: 0;
+  transition: opacity 1200ms var(--ease);
+}
+
+.v8-work[data-mood='personal'] .v8-lead-pin::before {
+  opacity: 1;
+  animation: v8-glow-breathe 9s var(--ease-soft) infinite alternate;
+}
+
+@keyframes v8-glow-breathe {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(2%, -3%) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-work[data-mood='personal'] .v8-lead-pin::before {
+    animation: none;
+  }
+}
+
+.v8-work-head {
   position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 6px;
-  background: var(--surface);
-  --v8-reveal: 0%;
-  mask-image: radial-gradient(ellipse 75% 85% at 50% 60%, #000 calc(var(--v8-reveal) - 35%), transparent var(--v8-reveal));
-  transition: --v8-reveal 2600ms var(--ease);
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 48px;
 }
 
-.v8-featured.is-in .v8-featured-media {
-  --v8-reveal: 170%;
+/* Work or personal: a sliding thumb in a soft track. */
+.v8-toggle {
+  position: relative;
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 3.5px;
+  border-radius: 999px;
+  background: var(--track, rgb(29 26 43 / 0.055));
+  transition: background-color 900ms var(--ease);
 }
 
-.v8-featured-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: brightness(0.55);
-  transform: scale(1.04);
+.v8-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 3.5px auto 3.5px 3.5px;
+  width: calc(50% - 3.5px);
+  border-radius: inherit;
+  background: var(--thumb, #fff);
+  box-shadow: 0 1px 2px rgb(29 26 43 / 0.08);
   transition:
-    filter 2400ms var(--ease) 300ms,
-    transform 3000ms var(--ease);
+    transform 450ms var(--ease),
+    background-color 900ms var(--ease);
 }
 
-.v8-featured.is-in .v8-featured-media img {
-  filter: brightness(0.92);
+.v8-toggle[data-on='personal']::before {
+  transform: translateX(100%);
+}
+
+.v8-toggle button {
+  position: relative;
+  padding: 6.5px 19px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: color 300ms var(--ease);
+}
+
+.v8-toggle button:hover,
+.v8-toggle button[aria-pressed='true'] {
+  color: var(--fg);
+}
+
+.v8-toggle button[aria-pressed='true'] {
+  font-weight: 550;
+}
+
+/* Reserve the semibold width so the label doesn't shift. */
+.v8-toggle button::after {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 550;
+}
+
+.v8-toggle button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.v8-work-list {
+  /* The marker sits on the heading's left edge; the index indents past it. */
+  --indent: 27px;
+  padding-left: var(--indent);
+  list-style: none;
+  display: grid;
+  align-content: start;
+  min-height: 0;
+}
+
+/* No rules: an open index, the chosen project marked by a short ink bar in the gutter. */
+.v8-work-row {
+  --row-pad: clamp(10.5px, calc(1.35vh + 3px), 15px);
+  --fs-lede: 1.125rem;
+  /* Equal visible gaps: the title's tighter leading needs a few more pixels than the line-to-line gap. */
+  --gap-title: 14px;
+  --gap-line: 11px;
+  position: relative;
+  padding-block: var(--row-pad);
+}
+
+.v8-work-title::before {
+  content: '';
+  position: absolute;
+  /* Sora's cap height: the bar runs from the top of the capital to the baseline. */
+  top: calc(var(--row-pad) + 0.18em);
+  left: calc(var(--indent) * -1);
+  width: 2px;
+  height: 0.73em;
+  border-radius: 2px;
+  background: var(--fg);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 500ms var(--ease);
+}
+
+.v8-work-row.is-on .v8-work-title::before {
   transform: none;
 }
 
-.v8-featured:hover .v8-featured-media img {
-  filter: brightness(1);
-  transform: scale(1.012);
-}
-
-.v8-featured-copy {
-  display: grid;
-  gap: 16px 64px;
-  margin-top: 32px;
-}
-
-.v8-featured-title {
-  font-size: var(--fs-h3);
+/* Its own title, a step under How I lead's: 28px on desktop. */
+.v8-work-title {
+  margin: 0;
+  font-size: var(--fs-quote);
   font-weight: var(--fw-h3);
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-  margin-bottom: 6px;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
-.v8-featured-body {
+.v8 .v8-work-title a {
+  display: block;
+  width: 100%;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 400ms var(--ease);
+}
+
+.v8 .v8-work-row.is-on .v8-work-title a {
+  color: var(--fg);
+}
+
+/* The whole row is the link's hit area. */
+.v8 .v8-work-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 6px;
+}
+
+.v8 .v8-work-title a:focus-visible {
+  outline: none;
+}
+
+.v8 .v8-work-title a:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* The chosen project opens beneath its title. */
+.v8-work-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 700ms var(--ease),
+    opacity 400ms var(--ease);
+}
+
+.v8-work-more > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.v8-work-row.is-on .v8-work-more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 700ms var(--ease),
+    opacity 700ms var(--ease) 200ms;
+}
+
+/* Three voices on a 4px rhythm: title, a quiet caption, then the summary. */
+.v8-work-meta {
+  margin-top: var(--gap-title);
+  color: var(--muted);
+  font-size: var(--fs-lede);
+  font-weight: 500;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.v8-work-meta b {
+  color: var(--fg);
+  font-weight: inherit;
+}
+
+.v8-work-lede {
+  margin-top: var(--gap-title);
   color: var(--body);
-  font-size: var(--fs-lead);
-  line-height: 1.65;
-  max-width: 46ch;
+  font-size: var(--fs-lede);
+  line-height: 1.5;
+  max-width: 40ch;
+}
+
+.v8-work-meta + .v8-work-lede {
+  margin-top: var(--gap-line);
+}
+
+/* All images share one cell and crossfade, settling from a slight zoom. */
+.v8-work-media {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.v8-work-media img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.05);
+  transition:
+    opacity 900ms var(--ease),
+    transform 1600ms var(--ease);
+}
+
+.v8-work-media img.is-on {
+  opacity: 1;
+  transform: none;
 }
 
 @media (min-width: 900px) {
-  .v8-featured-copy {
-    grid-template-columns: 1fr 1fr;
+  .v8-work-card {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: clamp(72px, 9vw, 144px);
+    padding-bottom: var(--nav-h);
+  }
+
+  /* The first title sits as far below the toggle as the toggle sits below the heading.
+     The heading floats, so this adds its height: h2 line, gap, toggle, gap, less the row's own pad. */
+  .v8-work-list {
+    padding-top: calc(
+      clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem) * 1.1 + 48px + 40.3px + 48px - clamp(10.5px, calc(1.35vh + 3px), 15px)
+    );
+  }
+
+  .v8-work .v8-lead-pin .v8-section-head {
+    top: calc(var(--nav-h) + var(--pad) + var(--lift));
+  }
+
+  .v8-work-media {
+    margin-block: calc((var(--nav-h) + var(--pad) + var(--lift)) * -1) calc((var(--nav-h) + var(--pad)) * -1);
+    margin-right: calc(var(--bleed) * -1);
+  }
+}
+
+/* Short desktop screens keep the tighter rhythm so all five projects fit the pinned frame. */
+@media (min-width: 900px) and (max-height: 820px) {
+  .v8-work-head {
+    gap: 32px;
+  }
+
+  .v8-work-row {
+    --row-pad: clamp(7px, calc(0.9vh + 2px), 10px);
+    --gap-title: 9px;
+    --gap-line: 7px;
+  }
+
+  .v8-work-list {
+    padding-top: calc(
+      clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem) * 1.1 + 32px + 40.3px + 32px - clamp(7px, calc(0.9vh + 2px), 10px)
+    );
+  }
+}
+
+@media (max-width: 899px) {
+  .v8-work-card {
+    grid-template-rows: 24svh minmax(0, 1fr);
+    align-content: start;
+    gap: 18px;
+  }
+
+  .v8-work-head {
+    gap: 33px;
+  }
+
+  .v8-work-media {
+    grid-row: 1;
+    margin-inline: calc(var(--gx) * -1);
+  }
+
+  .v8-work-list {
+    grid-row: 2;
+    align-self: start;
+    align-content: start;
+  }
+
+  .v8-work-row {
+    --row-pad: 10.5px;
+    --fs-lede: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-work-more,
+  .v8-work-media img {
+    transition: none;
   }
 }
 
@@ -576,6 +908,10 @@
   --nav-h: 76px;
   /* The markers sit so the first idea lands as the frame pins and the last as it releases. */
   --step: 95svh;
+  /* Extra air between the header and the section title. */
+  --lift: clamp(32px, 6vh, 64px);
+  /* Content in both pinned sections indents from the heading's edge. */
+  --indent: 18px;
   display: grid;
 }
 
@@ -592,7 +928,7 @@
   flex-direction: column;
   align-self: start;
   height: calc(100svh - var(--nav-h));
-  padding-block: clamp(20px, 4vh, 48px);
+  padding-block: calc(clamp(20px, 4vh, 48px) + var(--lift)) clamp(20px, 4vh, 48px);
   isolation: isolate;
 }
 
@@ -681,6 +1017,7 @@
 /* The ideas share one cell: tops align with each other, and the cell centres on the drawing.
    Everything moves upward with the scroll: passed ideas leave up, coming ones rise from below. */
 .v8-lead-copy {
+  padding-left: var(--indent);
   display: grid;
   align-items: start;
   align-content: center;
@@ -758,7 +1095,7 @@
      The extra nav-height at the foot balances the header above the pin. */
   .v8-lead-pin .v8-section-head {
     position: absolute;
-    top: clamp(20px, 4vh, 48px);
+    top: calc(clamp(20px, 4vh, 48px) + var(--lift));
     left: 0;
     right: 0;
     margin: 0;
@@ -945,6 +1282,9 @@
 /* Soft pill buttons: the nav and the testimonial names. Quiet at rest, a faint wash on hover. */
 .v8 .v8-pill {
   position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
   flex-shrink: 0;
   padding: 8px 12px;
   border-radius: 8px;
@@ -967,9 +1307,11 @@
   margin-inline-end: -12px;
 }
 
-.v8 .v8-pill:hover {
-  background: color-mix(in srgb, var(--fg) 4%, transparent);
-  color: var(--fg);
+@media (hover: hover) {
+  .v8 .v8-pill:hover {
+    background: color-mix(in srgb, var(--fg) 4%, transparent);
+    color: var(--fg);
+  }
 }
 
 .v8 .v8-pill:active {
@@ -977,8 +1319,21 @@
 }
 
 .v8 .v8-pill[aria-current='location'],
-.v8 .v8-pill[aria-pressed='true'] {
+.v8 .v8-pill[aria-pressed='true'],
+.v8 .v8-pill[aria-selected='true'] {
   color: var(--fg);
+  font-weight: 600;
+}
+
+/* Reserves the semibold width, so selecting a label never nudges its neighbours. */
+.v8 .v8-pill::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
 }
 
 @media (max-width: 640px) {
@@ -1072,7 +1427,7 @@
 }
 
 /* ----------------------------------------------------------------- contact */
-/* The page closes on its own grid: title, the thread drawn to its end, then two labelled links. */
+/* The page closes in the intro's light: the title, then two links. */
 .v8-contact {
   position: relative;
   display: grid;
@@ -1104,32 +1459,40 @@
   transform: none;
 }
 
-.v8-contact-thread {
-  position: relative;
-  display: block;
-  height: 1px;
-  margin-top: clamp(32px, 5vh, 56px);
+/* "talk." closes in the same gradient that "clarity" opens with. */
+.v8-contact-lit {
+  background: linear-gradient(90deg, var(--tone-warm), var(--tone-mid) 50%, var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.v8-contact-thread::before {
+/* The intro's light on the ink: a violet bloom behind the title, an ember low on the left,
+   a touch from above. It rises as the section arrives and breathes slowly. */
+.v8-contact::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--tone-warm), var(--tone-mid) 55%, var(--accent));
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 2400ms var(--ease) 500ms;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 78% 38%, rgb(154 143 245 / 0.088), transparent 70%),
+    radial-gradient(45% 40% at 18% 88%, rgb(240 103 58 / 0.056), transparent 70%),
+    radial-gradient(80% 40% at 50% -10%, rgb(241 235 227 / 0.024), transparent 70%);
+  opacity: 0;
+  transition: opacity 2400ms var(--ease) 300ms;
 }
 
-.v8-contact.is-in .v8-contact-thread::before {
-  transform: none;
+.v8-contact.is-in::before {
+  opacity: 1;
+  animation: v8-glow-breathe 9s var(--ease-soft) infinite alternate;
 }
 
 .v8-contact-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px var(--gx);
-  margin-top: clamp(28px, 4vh, 44px);
+  margin-top: clamp(48px, 7vh, 80px);
   list-style: none;
   padding: 0;
 }
@@ -1170,7 +1533,7 @@
   inset: auto 0 0;
   height: 1px;
   background: currentColor;
-  opacity: 0.25;
+  opacity: 0.18;
   transform-origin: left;
   transition:
     opacity 600ms var(--ease),
@@ -1335,191 +1698,6 @@
 }
 
 
-/* Flagship placeholder */
-.v8-featured-media.is-drawing {
-  display: grid;
-  place-items: center;
-  background: var(--wash);
-}
-
-.v8-featured-media .v8-ribbon {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-}
-
-.v8-ribbon .v8-lines path {
-  stroke-width: 1.1;
-  transition-delay: calc(300ms + var(--i) * 10ms);
-}
-
-.v8-ribbon .v8-lines path.is-accent {
-  stroke-width: 1.8;
-}
-
-.v8-ribbon .v8-ghost {
-  stroke-width: 1;
-}
-
-.v8-featured-media img {
-  filter: none;
-}
-
-/* ----------------------------------------------------------------- chapters */
-.v8-chapters ol {
-  list-style: none;
-}
-
-.v8-chapter {
-  position: relative;
-  display: grid;
-  gap: 24px clamp(32px, 5vw, 80px);
-  padding-block: clamp(44px, 8vh, 88px);
-}
-
-@media (min-width: 900px) {
-  .v8-chapter {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    align-items: center;
-  }
-
-  .v8-chapters li:nth-child(even) .v8-chapter-media {
-    order: 2;
-  }
-}
-
-.v8-chapter-media {
-  position: relative;
-  display: block;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 6px;
-  background: var(--surface);
-}
-
-.v8-chapter-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.03);
-  transition: transform 1600ms var(--ease);
-}
-
-.v8-chapter:hover .v8-chapter-media img,
-.v8-chapter:focus-visible .v8-chapter-media img {
-  transform: none;
-}
-
-/* Hovering a case study lifts it onto a frosted card, the same glass as the testimonials,
-   lit from the top left: bright top-left edge, shadow falling down and to the right. */
-.v8-featured,
-.v8-chapter {
-  position: relative;
-  isolation: isolate;
-}
-
-.v8-featured::before,
-.v8-chapter::before {
-  content: '';
-  position: absolute;
-  inset: clamp(10px, 2.5vh, 28px) calc(clamp(20px, 3vw, 44px) * -1);
-  z-index: -1;
-  border-radius: clamp(22px, 2.6vw, 32px);
-  background: rgb(255 255 255 / 0.5);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
-  box-shadow:
-    inset 1px 1px 0 rgb(255 255 255 / 0.95),
-    inset -1px -1px 0 rgb(255 255 255 / 0.2),
-    1px 2px 3px rgb(29 26 43 / 0.05),
-    18px 22px 48px -22px rgb(29 26 43 / 0.2);
-  opacity: 0;
-  transform: scale(0.97);
-  transition:
-    opacity 500ms var(--ease),
-    transform 700ms var(--ease);
-  pointer-events: none;
-}
-
-.v8-featured::before {
-  inset: calc(clamp(20px, 3vw, 44px) * -1);
-}
-
-.v8-featured:hover::before,
-.v8-featured:focus-visible::before,
-.v8-chapter:hover::before,
-.v8-chapter:focus-visible::before {
-  opacity: 1;
-  transform: none;
-}
-
-.v8-chapter-text {
-  display: grid;
-  justify-items: start;
-  max-width: 34rem;
-}
-
-.v8-chapter-title {
-  font-size: var(--fs-h3);
-  font-weight: var(--fw-h3);
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-}
-
-.v8-chapter-meta {
-  display: flex;
-  gap: 14px;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: var(--fs-small);
-  font-weight: 400;
-}
-
-.v8-chapter-meta b {
-  color: var(--fg);
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.v8-chapter-summary {
-  margin-top: 20px;
-  color: var(--body);
-  font-size: var(--fs-lead);
-  line-height: 1.65;
-  max-width: 44ch;
-}
-
-.v8-featured:focus-visible,
-.v8-chapter:focus-visible {
-  outline: none;
-}
-
-/* Rows arrive one after another. */
-.v8-chapters li {
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 1200ms var(--ease),
-    transform 1400ms var(--ease);
-}
-
-.v8-chapters.is-in li {
-  opacity: 1;
-  transform: none;
-}
-
-.v8-chapters.is-in li:nth-child(2) {
-  transition-delay: 120ms;
-}
-
-.v8-chapters.is-in li:nth-child(3) {
-  transition-delay: 240ms;
-}
-
-.v8-chapters.is-in li:nth-child(4) {
-  transition-delay: 360ms;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .v8-lines path {
     stroke-dashoffset: 0;
@@ -1538,6 +1716,7 @@
   --sheet: #fcfaf7;
   --stone: #f0ece6;
   --lilac: #ece8f1;
+  --blush: #f7eee8;
   --night: #17141f;
   overflow-x: clip;
 }
@@ -1555,7 +1734,6 @@
 .v8-voices {
   position: relative;
   isolation: isolate;
-  border-radius: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px) 0 0;
   box-shadow:
     0 -1px 0 rgb(29 26 43 / 0.06),
     0 -20px 40px -32px rgb(29 26 43 / 0.12);
@@ -1563,10 +1741,44 @@
 
 .v8-work {
   --ground: var(--sheet);
+  transition:
+    --ground 900ms var(--ease),
+    --fg 900ms var(--ease),
+    --body 900ms var(--ease),
+    --muted 900ms var(--ease);
 }
+
+/* Personal turns the page: the section goes to a deep violet drawn from the accent. */
+.v8-work[data-mood='personal'] {
+  --ground: #231c45;
+  --fg: #f1ebe3;
+  --body: #e2dbe8;
+  --muted: #c4bccf;
+  --accent: #9a8ff5;
+  --track: rgb(241 235 227 / 0.08);
+  --thumb: rgb(241 235 227 / 0.16);
+  color: var(--fg);
+}
+
+.v8-work[data-mood='personal'] ::selection {
+  background: #f1ebe3;
+  color: #231c45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-work {
+    transition: none;
+  }
+}
+
 
 .v8-approach {
   --ground: var(--stone);
+}
+
+/* The pinned frame already ends with its own air; no extra padding before Voices. */
+.v8-approach.v8-section {
+  padding-bottom: 0;
 }
 
 .v8-voices {
@@ -1624,8 +1836,16 @@
   --nav-bg: rgb(240 236 230 / 0.5);
 }
 
+.v8[data-under='blush'] .v8-nav {
+  --nav-bg: rgb(247 238 232 / 0.5);
+}
+
 .v8[data-under='lilac'] .v8-nav {
   --nav-bg: rgb(236 232 241 / 0.5);
+}
+
+.v8[data-under='image'] .v8-nav {
+  --nav-bg: rgb(252 250 247 / 0.55);
 }
 
 .v8[data-under='ink'] .v8-nav {
@@ -1634,6 +1854,11 @@
   --accent: #9a8ff5;
   --nav-bg: rgb(23 20 31 / 0.42);
   --nav-edge: rgb(237 234 242 / 0.06);
+}
+
+/* Over Personal the frost takes its violet, dense enough to hold the light labels on the image. */
+.v8[data-under='ink'][data-section='work'] .v8-nav {
+  --nav-bg: rgb(35 28 69 / 0.72);
 }
 
 /* ----------------------------------------------------------------- cursor glow (from V7) */
