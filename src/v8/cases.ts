@@ -4,6 +4,7 @@ const at = (slug: string) => (name: string) => `${import.meta.env.BASE_URL}image
 
 /** Intrinsic size of a case image, so plates hold their space before they load. */
 export const sizeOf = (src: string): [number, number] | undefined => {
+  if (/images\/placeholder-\d+\.jpg$/.test(src)) return [1920, 1200]
   const m = src.match(/cases\/(.+)\.webp$/)
   return m ? (sizes as Record<string, number[]>)[m[1]] as [number, number] | undefined : undefined
 }

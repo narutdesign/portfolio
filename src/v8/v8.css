@@ -186,6 +186,42 @@
   transform: none;
 }
 
+/* Converging pieces: side items travel in towards each other, cards and
+   frames grow into place. Only the resting state differs; .is-in settles all. */
+.v8-reveal[data-from='left']:not(.is-in) {
+  transform: translate3d(-64px, 0, 0);
+}
+
+.v8-reveal[data-from='right']:not(.is-in) {
+  transform: translate3d(64px, 0, 0);
+}
+
+.v8-reveal[data-from='scale']:not(.is-in) {
+  transform: translate3d(0, 32px, 0) scale(0.94);
+}
+
+/* Media opens out of a smaller window while the picture settles inside it. */
+.v8-reveal[data-from='open'] {
+  clip-path: inset(0 round 0);
+  transition:
+    opacity 1100ms var(--ease),
+    transform 1500ms var(--ease),
+    clip-path 1600ms var(--ease);
+}
+
+.v8-reveal[data-from='open']:not(.is-in) {
+  clip-path: inset(7% 5% round 32px);
+  transform: translate3d(0, 40px, 0);
+}
+
+.v8-reveal[data-from='open'] img {
+  transition: transform 2000ms var(--ease);
+}
+
+.v8-reveal[data-from='open']:not(.is-in) img {
+  transform: scale(1.14);
+}
+
 /* ----------------------------------------------------------------- nav */
 .v8-nav {
   position: fixed;
