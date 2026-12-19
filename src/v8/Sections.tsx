@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { Link as FluentLink, Text, makeStyles, tokens } from '@fluentui/react-components'
 import { Link } from 'react-router'
 import { clients, profile, whatIDo } from '@/data/content'
 import Field from './Field'
@@ -366,8 +367,106 @@ function Clients() {
   )
 }
 
-export function Contact() {
+const useContactStyles = makeStyles({
+  // The full contact's ink and light, in a shorter band.
+  compact: {
+    '--tone-warm': '#f0a47c',
+    '--tone-mid': '#f0673a',
+    '--accent': '#9a8ff5',
+    position: 'relative',
+    isolation: 'isolate',
+    paddingInline: 'calc(max(0px, (100% - var(--max)) / 2) + var(--gx))',
+    paddingTop: 'clamp(40px, 5vw, 56px)',
+    paddingBottom: tokens.spacingVerticalXXL,
+    backgroundColor: tokens.colorNeutralBackgroundInverted,
+    color: tokens.colorNeutralForegroundInverted,
+    '::before': {
+      content: '""',
+      position: 'absolute',
+      inset: 0,
+      zIndex: -1,
+      backgroundImage:
+        'radial-gradient(50% 90% at 82% 30%, rgb(154 143 245 / 0.14), transparent 70%), radial-gradient(40% 80% at 10% 100%, rgb(240 103 58 / 0.08), transparent 70%)',
+      pointerEvents: 'none',
+      '@media (forced-colors: active)': { display: 'none' },
+    },
+    '& :focus-visible': { outlineColor: tokens.colorNeutralForegroundInverted },
+    '@media (forced-colors: active)': {
+      borderTop: `${tokens.strokeWidthThin} solid CanvasText`,
+    },
+  },
+  // Outlined pills that take a faint wash on hover.
+  pill: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    minHeight: '44px',
+    paddingInline: tokens.spacingHorizontalXL,
+    borderRadius: tokens.borderRadiusCircular,
+    border: `${tokens.strokeWidthThin} solid rgb(241 235 227 / 0.22)`,
+    color: 'inherit',
+    fontSize: tokens.fontSizeBase300,
+    lineHeight: 1.4,
+    overflowWrap: 'anywhere',
+    transitionProperty: 'background-color, border-color',
+    transitionDuration: '200ms',
+    ':hover': {
+      color: 'inherit',
+      textDecorationLine: 'none',
+      backgroundColor: 'rgb(241 235 227 / 0.08)',
+      borderTopColor: 'rgb(241 235 227 / 0.4)',
+      borderRightColor: 'rgb(241 235 227 / 0.4)',
+      borderBottomColor: 'rgb(241 235 227 / 0.4)',
+      borderLeftColor: 'rgb(241 235 227 / 0.4)',
+    },
+    ':hover:active': { color: 'inherit' },
+  },
+  row: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    columnGap: tokens.spacingHorizontalXXXL,
+    rowGap: tokens.spacingVerticalL,
+  },
+  title: {
+    fontSize: tokens.fontSizeBase600,
+    fontWeight: tokens.fontWeightRegular,
+    lineHeight: 1.25,
+    letterSpacing: '-0.035em',
+  },
+  links: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: tokens.spacingHorizontalS,
+    minWidth: 0,
+  },
+  footer: {
+    marginTop: tokens.spacingVerticalXXL,
+    color: 'rgb(241 235 227 / 0.6)',
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: 1.6,
+  },
+})
+
+export function Contact({ compact = false }: { compact?: boolean }) {
   const [ref, inView] = useInView<HTMLElement>(0.45)
+  const styles = useContactStyles()
+  if (compact) {
+    return (
+      <section ref={ref} id="contact" data-nav="contact" data-ground="ink" tabIndex={-1} aria-labelledby="v8-contact-title" className={styles.compact}>
+        <div className={styles.row}>
+          <Text as="h2" id="v8-contact-title" className={styles.title}>Let’s <span className="v8-contact-lit">talk.</span></Text>
+          <div className={styles.links}>
+            <FluentLink className={styles.pill} href={`mailto:${profile.email}`}>{profile.email}</FluentLink>
+            <FluentLink className={styles.pill} href={profile.linkedin} target="_blank" rel="noreferrer">
+              LinkedIn<span className="v8-sr"> (opens in a new tab)</span>
+            </FluentLink>
+          </div>
+        </div>
+        <footer className={styles.footer}>© {YEAR} {profile.name}</footer>
+      </section>
+    )
+  }
   return (
     <section ref={ref} id="contact" data-nav="contact" data-ground="ink" tabIndex={-1} aria-labelledby="v8-contact-title" className={`v8-contact ${inView ? 'is-in' : ''}`}>
       <div className="v8-contact-inner">

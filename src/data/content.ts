@@ -92,6 +92,15 @@ export const testimonials: Testimonial[] = [
 
 export type Section = { heading: string; body: string[]; image?: string }
 
+export type CaseEvidence = {
+  heading?: string
+  body?: string[]
+  metrics?: { value: string; label: string }[]
+  image?: { src: string; alt: string; caption?: string }
+  quote?: { text: string; author: string } | null
+  press?: { publication: string; title: string; href: string; excerpt?: string }[]
+}
+
 export type Project = {
   slug: string
   title: string
@@ -111,6 +120,7 @@ export type Project = {
   quote: { text: string; author: string } | null
   metrics: { value: string; label: string }[]
   learnt: string[]
+  caseStudy?: { challenge?: CaseEvidence; impact?: CaseEvidence }
 }
 
 export const projects: Project[] = [
@@ -181,6 +191,15 @@ export const projects: Project[] = [
     ],
     "hero": img('images/future-of-finance-hero.png'),
     "logo": img('images/client-microsoft.png'),
+    caseStudy: {
+      challenge: {
+        metrics: [{ value: '1,000+', label: 'Hours of manual effort in finance operations' }],
+      },
+      impact: {
+        heading: 'A new relationship with AI.',
+        body: ['A UX strategy for autonomous finance, with transparency and trust at the centre of the experience.'],
+      },
+    },
     "intro": {
       "heading": "Shifting mindsets",
       "body": [
@@ -253,6 +272,18 @@ export const projects: Project[] = [
     ],
     "hero": img('images/lifecycle-of-growth-hero.png'),
     "logo": img('images/client-microsoft.png'),
+    caseStudy: {
+      challenge: {
+        metrics: [
+          { value: '4+', label: 'Purchase channels with fragmented experiments' },
+          { value: '14+', label: 'Apps competing for customer attention' },
+        ],
+      },
+      impact: {
+        heading: 'Right value. Real growth.',
+        body: ['Connected journeys from purchase to everyday use helped customers discover more of Microsoft 365.'],
+      },
+    },
     "intro": {
       "heading": "Right value at the right time",
       "body": [
@@ -324,6 +355,12 @@ export const projects: Project[] = [
     ],
     "hero": img('images/healthcare-revolution-hero.png'),
     "logo": img('images/healthcare-revolution-logo.png'),
+    caseStudy: {
+      impact: {
+        heading: 'A vision for connected care.',
+        body: ['A unified health record puts patients and care teams on the same page. Waiting-time and administration reductions below are estimates, not measured delivery outcomes.'],
+      },
+    },
     "intro": {
       "heading": "21st century health service",
       "body": [
@@ -396,6 +433,12 @@ export const projects: Project[] = [
     ],
     "hero": img('images/newly-minted-bank-hero.png'),
     "logo": img('images/newly-minted-bank-logo.png'),
+    caseStudy: {
+      impact: {
+        heading: 'One product. One identity.',
+        body: ['Product strategy, everyday banking features and a distinctive brand brought together in Willo.'],
+      },
+    },
     "intro": {
       "heading": "Winning hearts and minds",
       "body": [
