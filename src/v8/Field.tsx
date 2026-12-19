@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { reducedMotion } from './hooks'
+import { openingProgress, reducedMotion } from './hooks'
 import { lightRamp, useTheme } from './theme'
 
 const HUES = 9
@@ -73,9 +73,7 @@ export default function Field({ lit, className = '', intensity = 1 }: Props) {
     const root = canvas.closest('.v8-opening') as HTMLElement | null
     const readProgress = () => {
       if (!root) return 0
-      const r = root.getBoundingClientRect()
-      const span = r.height - window.innerHeight
-      return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0
+      return openingProgress(root.getBoundingClientRect())
     }
 
     // The line under the name, in canvas space; the strands gather onto it.

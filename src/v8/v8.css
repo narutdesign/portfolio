@@ -48,7 +48,6 @@
   --wash: #e9e1d6;
   --surface: #e7dfd4;
   --nav-bg: rgb(236 230 222 / 0.5);
-  --nav-edge: rgb(30 26 34 / 0.07);
   /* Legacy names from V7, all resolved to the single hue. */
   --peach: var(--accent);
   --ember: var(--accent);
@@ -59,7 +58,8 @@
   --ease: cubic-bezier(0.22, 0.61, 0.12, 1);
   --ease-soft: cubic-bezier(0.45, 0, 0.2, 1);
   --gx: clamp(20px, 5.5vw, 80px);
-  --max: 1320px;
+  /* The content column widens on big screens so the margins stay even and the page fills out. */
+  --max: clamp(1320px, 80vw, 1720px);
   /* One type scale: H1 (hero, contact), H2 (sections), H3 (titles, quotes), lead, small.
      Two weights carry it: headings and names at 600, statements in the lighter voice. */
   --fs-h1: clamp(2.25rem, 0.3rem + 8.2vw, 8.5rem);
@@ -200,17 +200,14 @@
   padding-inline: calc(max(0px, (100% - var(--max)) / 2) + var(--gx));
   font-size: var(--fs-small);
   font-weight: 400;
-  border-bottom: 1px solid transparent;
   transition:
     background-color 900ms var(--ease),
-    border-color 900ms var(--ease),
     backdrop-filter 900ms var(--ease);
 }
 
 /* Frosted glass: content stays visible as soft colour beneath. */
 .v8-nav.is-scrolled {
   background-color: var(--nav-bg);
-  border-bottom-color: var(--nav-edge);
   backdrop-filter: blur(24px) saturate(1.6);
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
 }
@@ -296,8 +293,9 @@
 /* A tall track; the headline stays pinned while --t (0..1) scrubs the change. */
 .v8-hero {
   position: relative;
-  /* Change, gather, hold, open: 150svh of pinned scroll. */
-  height: 250svh;
+  /* Change, gather, hold, open: 177svh of pinned scroll. The open is slowed (SLOW in
+     Sections.tsx): 250svh + (2.5 - 1) * 0.12 * 150svh. */
+  height: 277svh;
   /* Over the stage, so both pins release together. */
   margin-top: -100svh;
 }
@@ -370,7 +368,6 @@
 .v8-hero-a .v8-ch.is-lit {
   color: var(--c);
 }
-
 
 /* The name takes the headline's place in the same voice and ink as "complexity". */
 .v8-hero-b .v8-ch {
@@ -475,6 +472,17 @@
   isolation: isolate;
 }
 
+/* On desktop the bio keeps its measure but the block sits centred on the page;
+   the client marks share its left edge. */
+@media (min-width: 900px) {
+  .v8-intro-pin {
+    display: grid;
+    grid-template-columns: fit-content(100%);
+    justify-content: center;
+    align-content: center;
+  }
+}
+
 /* A soft light that travels with the pinned bio and falls across the words. */
 .v8-intro-pin::before {
   content: '';
@@ -546,9 +554,32 @@
 
 .v8-work .v8-lead-pin {
   --pad: clamp(20px, 4vh, 48px);
-  top: 0;
-  height: 100svh;
+  /* At least a screen tall, taller when the list needs it. Then it pins once its bottom
+     reaches the screen's, so the section keeps its padding. */
+  top: var(--pin-top, 0px);
+  height: auto;
+  --panel-w: 31rem;
+  --overlap: clamp(56px, 5vw, 80px);
+  min-height: 100svh;
+  /* The same lift as How I lead, so both headings pin at the same height. */
   padding-block: calc(var(--nav-h) + var(--pad) + var(--lift)) var(--pad);
+}
+
+/* The heading, tabs and list sit on the page's ground, aligned with everything else,
+   and overlap the edge of the chosen project's image. */
+.v8-work-panel {
+  --px: 0px;
+  position: relative;
+  z-index: 1;
+  align-self: start;
+  display: grid;
+  width: var(--panel-w);
+  max-width: 100%;
+}
+
+.v8-work .v8-lead-pin .v8-work-panel .v8-section-head {
+  position: static;
+  margin: 0;
 }
 
 .v8-work .v8-lead-track {
@@ -596,7 +627,7 @@
   z-index: 2;
   display: grid;
   justify-items: start;
-  gap: 48px;
+  gap: 20px;
 }
 
 /* Work or personal: a sliding thumb in a soft track. */
@@ -666,19 +697,59 @@
   outline-offset: 2px;
 }
 
+/* In the panel the toggle is a row of text tabs; the chosen one is underlined. */
+.v8-work-panel .v8-toggle {
+  justify-self: stretch;
+  display: flex;
+  gap: 28px;
+  margin-inline: calc(var(--px) * -1);
+  padding: 0 var(--px);
+  border-radius: 0;
+  background: none;
+}
+
+.v8-work-panel .v8-toggle::before {
+  display: none;
+}
+
+.v8-work-panel .v8-toggle button {
+  padding: 10px 0 13px;
+  border-radius: 0;
+  font-size: 0.9375rem;
+  box-shadow: inset 0 0 0 transparent;
+  transition:
+    color 300ms var(--ease),
+    box-shadow 450ms var(--ease);
+}
+
+.v8-work-panel .v8-toggle button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px 0 var(--fg);
+}
+
 .v8-work-list {
-  /* The marker sits on the heading's left edge; the index indents past it. */
-  --indent: 27px;
-  padding-left: var(--indent);
+  position: relative;
   list-style: none;
   display: grid;
   align-content: start;
   min-height: 0;
 }
 
+/* Switching lists: the rows arrive one after another. */
+.v8-work-row {
+  animation: v8-row-in 700ms var(--ease) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+@keyframes v8-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
 /* No rules: an open index, the chosen project marked by a short ink bar in the gutter. */
 .v8-work-row {
-  --row-pad: clamp(10.5px, calc(1.35vh + 3px), 15px);
+  --row-pad: 20px;
   --fs-lede: 1.125rem;
   /* Equal visible gaps: the title's tighter leading needs a few more pixels than the line-to-line gap. */
   --gap-title: 14px;
@@ -687,23 +758,37 @@
   padding-block: var(--row-pad);
 }
 
-.v8-work-title::before {
-  content: '';
-  position: absolute;
-  /* Sora's cap height: the bar runs from the top of the capital to the baseline. */
-  top: calc(var(--row-pad) + 0.18em);
-  left: calc(var(--indent) * -1);
-  width: 2px;
-  height: 0.73em;
-  border-radius: 2px;
-  background: var(--fg);
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 500ms var(--ease);
+/* A short rule under each project. When chosen it draws out in the intro's gradient,
+   as far as the longest title. Summaries don't widen the list; they run past it if needed. */
+.v8-work-list {
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
 }
 
-.v8-work-row.is-on .v8-work-title::before {
-  transform: none;
+.v8-work-more {
+  contain: inline-size;
+}
+
+.v8-work-row:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 32px;
+  height: 1px;
+  background-color: color-mix(in oklab, var(--fg) 50%, transparent);
+  background-image: linear-gradient(90deg, var(--tone-warm), var(--tone-mid) 50%, var(--accent));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition:
+    width 700ms var(--ease),
+    background-size 700ms var(--ease);
+}
+
+.v8-work-row.is-on:not(:last-child)::after {
+  width: 100%;
+  background-size: 100% 100%;
 }
 
 /* Its own title, a step under How I lead's: 28px on desktop. */
@@ -757,7 +842,18 @@
 
 .v8-work-more > div {
   min-height: 0;
-  overflow: hidden;
+  overflow: visible clip;
+}
+
+/* The summary drops into the space as it opens. */
+.v8-work-more p {
+  transform: translateY(-8px);
+  transition: transform 500ms var(--ease);
+}
+
+.v8-work-row.is-on .v8-work-more p {
+  transform: none;
+  transition: transform 700ms var(--ease) 120ms;
 }
 
 .v8-work-row.is-on .v8-work-more {
@@ -788,7 +884,13 @@
   color: var(--body);
   font-size: var(--fs-lede);
   line-height: 1.5;
-  max-width: 40ch;
+  width: max-content;
+  max-width: min(40ch, calc(100vw - 2 * var(--gx)));
+}
+
+.v8-work-lede b {
+  color: var(--fg);
+  font-weight: 600;
 }
 
 .v8-work-meta + .v8-work-lede {
@@ -797,11 +899,22 @@
 
 /* All images share one cell and crossfade, settling from a slight zoom. */
 .v8-work-media {
-  position: relative;
+  position: absolute;
+  top: calc(var(--nav-h) + var(--pad) + var(--lift));
+  bottom: calc(var(--pad) + 24px);
+  left: calc(var(--panel-w) - var(--overlap));
+  right: 0;
+  z-index: 0;
   display: grid;
-  min-height: 0;
   overflow: hidden;
   background: var(--surface);
+  transition: clip-path 1100ms var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-work-media {
+    transition: none;
+  }
 }
 
 .v8-work-media img {
@@ -821,83 +934,96 @@
   transform: none;
 }
 
-@media (min-width: 900px) {
-  .v8-work-card {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-rows: minmax(0, 1fr);
-    column-gap: clamp(72px, 9vw, 144px);
-    padding-bottom: var(--nav-h);
-  }
+/* A newer image wipes over the last one from the direction of travel, settling as it opens. */
+.v8-work-media img.is-prev {
+  z-index: 1;
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
 
-  /* The first title sits as far below the toggle as the toggle sits below the heading.
-     The heading floats, so this adds its height: h2 line, gap, toggle, gap, less the row's own pad. */
-  .v8-work-list {
-    padding-top: calc(
-      clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem) * 1.1 + 48px + 40.3px + 48px - clamp(10.5px, calc(1.35vh + 3px), 15px)
-    );
-  }
+.v8-work-media img.is-on[data-dir] {
+  z-index: 2;
+  transition: none;
+  animation: v8-wipe-down 1000ms var(--ease) both;
+}
 
-  .v8-work .v8-lead-pin .v8-section-head {
-    top: calc(var(--nav-h) + var(--pad) + var(--lift));
-  }
+.v8-work-media img.is-on[data-dir='up'] {
+  animation-name: v8-wipe-up;
+}
 
-  .v8-work-media {
-    margin-block: calc((var(--nav-h) + var(--pad) + var(--lift)) * -1) calc((var(--nav-h) + var(--pad)) * -1);
-    margin-right: calc(var(--bleed) * -1);
+@keyframes v8-wipe-down {
+  from {
+    clip-path: inset(100% 0 0 0);
+    transform: scale(1.08) translateY(4%);
   }
+  to {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+
+@keyframes v8-wipe-up {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: scale(1.08) translateY(-4%);
+  }
+  to {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+
+/* The first title sits under the tabs with the same air as between rows. */
+.v8-work-list {
+  padding-top: 8px;
 }
 
 /* Short desktop screens keep the tighter rhythm so all five projects fit the pinned frame. */
 @media (min-width: 900px) and (max-height: 820px) {
-  .v8-work-head {
-    gap: 32px;
-  }
-
   .v8-work-row {
-    --row-pad: clamp(7px, calc(0.9vh + 2px), 10px);
+    --row-pad: 20px;
     --gap-title: 9px;
     --gap-line: 7px;
-  }
-
-  .v8-work-list {
-    padding-top: calc(
-      clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem) * 1.1 + 32px + 40.3px + 32px - clamp(7px, calc(0.9vh + 2px), 10px)
-    );
   }
 }
 
 @media (max-width: 899px) {
-  .v8-work-card {
-    grid-template-rows: 24svh minmax(0, 1fr);
-    align-content: start;
-    gap: 18px;
+  /* The image shows above the card, which runs the width of the screen less a small margin. */
+  .v8-work .v8-lead-pin {
+    padding-top: calc(var(--nav-h) + 24svh);
   }
 
-  .v8-work-head {
-    gap: 33px;
+  .v8-work-panel {
+    align-self: stretch;
+    width: auto;
+    padding-top: 24px;
   }
 
   .v8-work-media {
-    grid-row: 1;
-    margin-inline: calc(var(--gx) * -1);
-  }
-
-  .v8-work-list {
-    grid-row: 2;
-    align-self: start;
-    align-content: start;
+    top: calc(var(--nav-h) + 12px);
+    bottom: auto;
+    left: 0;
+    right: 0;
+    height: calc(24svh - 12px);
   }
 
   .v8-work-row {
-    --row-pad: 10.5px;
+    --row-pad: 20px;
     --fs-lede: 1rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .v8-work-more,
-  .v8-work-media img {
+  .v8-work-media img,
+  .v8-work-row::after,
+  .v8-work-more p {
     transition: none;
+  }
+  .v8-work-row,
+  .v8-work-media img.is-on[data-dir] {
+    animation: none;
   }
 }
 
@@ -1017,7 +1143,6 @@
 /* The ideas share one cell: tops align with each other, and the cell centres on the drawing.
    Everything moves upward with the scroll: passed ideas leave up, coming ones rise from below. */
 .v8-lead-copy {
-  padding-left: var(--indent);
   display: grid;
   align-items: start;
   align-content: center;
@@ -1109,11 +1234,41 @@
   }
 
 
-
   .v8-lead-stage .v8-ill {
     width: min(100%, 520px);
     height: auto;
     max-height: 100%;
+  }
+
+  /* The drawing's ink meets the right content edge, mirroring the text on the left.
+     The nudge cancels the empty margin inside the drawing itself. */
+  .v8-approach .v8-lead-stage .v8-ill {
+    justify-self: end;
+    translate: 4.2% 0;
+  }
+}
+
+/* Big screens: the drawing and the ideas scale up with the wider content column. */
+@media (min-width: 1440px) {
+  .v8-approach .v8-lead-card {
+    column-gap: clamp(96px, 7vw, 160px);
+  }
+
+  .v8-approach .v8-lead-stage .v8-ill {
+    width: min(100%, max(520px, 70vh));
+  }
+
+  .v8-approach .v8-lead-step {
+    --gap: clamp(14px, 1vw, 22px);
+  }
+
+  .v8-approach .v8-pillar-title {
+    font-size: clamp(2rem, 0.6rem + 1.55vw, 2.75rem);
+  }
+
+  .v8-approach .v8-lead-num,
+  .v8-approach .v8-lead-step p {
+    font-size: clamp(1.3125rem, 0.55rem + 0.85vw, 1.625rem);
   }
 }
 
@@ -1127,11 +1282,23 @@
 }
 
 /* ----------------------------------------------------------------- voices */
+/* Like the other sections, the frame pins under the header and holds for a while before
+   the page moves on. */
 .v8-voices {
-  display: grid;
-  justify-items: start;
+  height: 170svh;
   text-align: left;
   max-width: 1180px;
+}
+
+.v8-voices-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  min-height: 100svh;
+  padding-top: calc(76px + clamp(20px, 4vh, 48px) + clamp(32px, 6vh, 64px));
+  padding-bottom: clamp(48px, 8vh, 96px);
 }
 
 .v8-voices .v8-h2 {
@@ -1146,9 +1313,13 @@
   width: 100%;
 }
 
-/* Frosted cards, as in V6: the front card, two waiting behind on the right, one leaving left. */
-.v8-quotes {
-  padding-right: clamp(24px, 4vw, 56px);
+/* Frosted cards, as in V6: the front card, two waiting behind on the right, one leaving left.
+   On small screens the waiting cards peek past the front one, so they get room on the right;
+   on desktop they're scaled in enough to stay inside the content edge. */
+@media (max-width: 899px) {
+  .v8-quotes {
+    padding-right: clamp(24px, 4vw, 56px);
+  }
 }
 
 .v8-quote {
@@ -1217,6 +1388,16 @@
   transform: translateX(-38%) rotate(-2.5deg);
   opacity: 0;
   visibility: hidden;
+}
+
+/* Swipe: the front card follows the finger, leaning slightly, until it's let go. */
+.v8-quotes {
+  touch-action: pan-y;
+}
+
+.v8-quotes.is-dragging .v8-quote[data-slot='0'] {
+  transform: translateX(calc(var(--dx) * 1px)) rotate(calc(var(--dx) * 0.012deg));
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1687,7 +1868,6 @@
   animation-name: v8-drift-shift;
 }
 
-
 @keyframes v8-drift-shift {
   from {
     transform: translate(0, 0);
@@ -1696,7 +1876,6 @@
     transform: translate(5px, -4px);
   }
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   .v8-lines path {
@@ -1734,9 +1913,6 @@
 .v8-voices {
   position: relative;
   isolation: isolate;
-  box-shadow:
-    0 -1px 0 rgb(29 26 43 / 0.06),
-    0 -20px 40px -32px rgb(29 26 43 / 0.12);
 }
 
 .v8-work {
@@ -1771,7 +1947,6 @@
   }
 }
 
-
 .v8-approach {
   --ground: var(--stone);
 }
@@ -1797,8 +1972,8 @@
   }
 }
 
-.v8-voices {
-  padding-bottom: clamp(112px, 16vh, 200px);
+.v8-voices.v8-section {
+  padding-block: 0;
 }
 
 /* Contact and footer: one block of violet-black ink, the gradient lifted to read on it. */
@@ -1853,7 +2028,6 @@
   --muted: #c4bccf;
   --accent: #9a8ff5;
   --nav-bg: rgb(23 20 31 / 0.42);
-  --nav-edge: rgb(237 234 242 / 0.06);
 }
 
 /* Over Personal the frost takes its violet, dense enough to hold the light labels on the image. */

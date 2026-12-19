@@ -89,3 +89,25 @@ export function useGround(root: RefObject<HTMLElement | null>) {
   }, [root])
   return section
 }
+
+/** Where on the opening's track the line starts to open into ink. */
+export const OPEN_AT = 0.68
+// The ink is full before the pin releases, so the intro can rise straight in.
+export const OPEN_TO = 0.8
+/** How many times more scroll the opening of the ink takes than the other phases' pace. */
+const SLOW = 2.5
+// Keep .v8-hero (v8.css)'s height in step: 250svh + (SLOW - 1) * 0.12 * 150svh.
+
+/**
+ * Progress (--t, 0..1) through the opening. Every phase moves at the same pace except the
+ * line opening into ink, which is given SLOW times the scroll so the hand-off isn't rushed.
+ */
+export function openingProgress(r: DOMRect) {
+  const span = r.height - window.innerHeight
+  if (span <= 0) return 0
+  const gap = OPEN_TO - OPEN_AT
+  const unit = span / (1 + (SLOW - 1) * gap)
+  const s = Math.max(0, -r.top) / unit
+  const t = s < OPEN_AT ? s : s < OPEN_AT + gap * SLOW ? OPEN_AT + (s - OPEN_AT) / SLOW : s - gap * (SLOW - 1)
+  return Math.min(1, t)
+}

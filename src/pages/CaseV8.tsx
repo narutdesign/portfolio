@@ -7,6 +7,7 @@ import '@/v8/case.css'
 import { Contact, Nav } from '@/v8/Sections'
 import Glow from '@/v8/Glow'
 import { useGround, useInView } from '@/v8/hooks'
+import Summary from '@/v8/Summary'
 import { caseMedia, sizeOf, type Plate } from '@/v8/cases'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -49,7 +50,7 @@ export default function CaseV8() {
   const root = useRef<HTMLDivElement>(null)
   const section = useGround(root)
 
-  const list = projects.some((p) => p.slug === slug) ? projects.filter((p) => p.slug !== 'flagship') : personalProjects
+  const list = projects.some((p) => p.slug === slug) ? projects.filter((p) => !['flagship', 'frontier-design-teams'].includes(p.slug)) : personalProjects
   const i = list.findIndex((p) => p.slug === slug)
   const project: Project | undefined = list[i]
   const next = i >= 0 ? list[(i + 1) % list.length] : undefined
@@ -95,7 +96,7 @@ export default function CaseV8() {
             <h1 id="v8-case-title" className="v8-case-title">
               <Lit text={project.title} />
             </h1>
-            <p className="v8-case-summary">{project.summary}</p>
+            <p className="v8-case-summary"><Summary project={project} /></p>
             <dl className="v8-case-facts">
               {facts.map(([k, v]) => (
                 <div key={k}>
@@ -201,7 +202,7 @@ export default function CaseV8() {
             <Link to={`/v8/work/${next.slug}`} className="v8-case-next-link">
               <span className="v8-label">Next project</span>
               <span className="v8-case-next-title">{next.title}</span>
-              <span className="v8-case-next-lede">{next.summary}</span>
+              <span className="v8-case-next-lede"><Summary project={next} /></span>
               <span className="v8-case-next-media" aria-hidden>
                 <img src={caseMedia[next.slug]?.hero.src ?? next.hero} alt="" loading="lazy" />
               </span>

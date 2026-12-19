@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { clients, profile, whatIDo } from '@/data/content'
 import Field from './Field'
 import Plates from './Plates'
-import { reducedMotion, scrollToId, useInView } from './hooks'
+import { OPEN_AT, OPEN_TO, openingProgress, reducedMotion, scrollToId, useInView } from './hooks'
 
 const YEAR = new Date().getFullYear()
 
@@ -15,12 +15,27 @@ const go = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
 
 /** On the homepage the links scroll in place; elsewhere (`away`) they lead back to it. */
 export function Nav({ section, away = false }: { section: string; away?: boolean }) {
+  // The frost only shows while the page is moving; once it settles, the header clears.
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
+    let t = 0
+    // Inside a pinned stage nothing moves under the header, so it stays clear; it frosts only between sections.
+    const pinned = () =>
+      [...document.querySelectorAll<HTMLElement>('.v8-opening-stage, .v8-hero-pin, .v8-intro-pin, .v8-lead-pin, .v8-voices-pin')].some((el) => {
+        const r = el.getBoundingClientRect()
+        const top = parseFloat(getComputedStyle(el).top) || 0
+        return Math.abs(r.top - top) < 2 && r.bottom > 76
+      })
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24 && !pinned())
+      window.clearTimeout(t)
+      t = window.setTimeout(() => setScrolled(false), 600)
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [])
   const here = (id: string) => (section === id ? 'location' : undefined)
 
@@ -76,8 +91,7 @@ export function Opening() {
     const update = () => {
       raf = 0
       const r = el.getBoundingClientRect()
-      const span = r.height - window.innerHeight
-      const t = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0
+      const t = openingProgress(r)
       // The opening of the ink, eased so the name and the ink set off and land together.
       const k = Math.min(1, Math.max(0, (t - OPEN_AT) / (OPEN_TO - OPEN_AT)))
       const w = k * k * (3 - 2 * k)
@@ -121,10 +135,6 @@ export function Opening() {
   )
 }
 
-/** Where on the opening's track the line starts to open into ink. */
-const OPEN_AT = 0.68
-// The ink is full before the pin releases, so the intro can rise straight in.
-const OPEN_TO = 0.8
 
 type Word = { text: string; lit?: boolean }
 

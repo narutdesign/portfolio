@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties, type TouchEvent } from 'react'
 import { testimonials } from '@/data/content'
 import { reducedMotion, useInView } from './hooks'
 
@@ -13,6 +13,39 @@ export default function Voices() {
   const [auto, setAuto] = useState(true)
   const [paused, setPaused] = useState(false)
   const [ref, inView] = useInView<HTMLElement>(0.35)
+  const [dx, setDx] = useState<number | null>(null)
+  const touch = useRef<{ x: number; y: number; t: number; axis: 'x' | 'y' | null } | null>(null)
+  const n = testimonials.length
+
+  const go = (step: number) => {
+    setAuto(false)
+    setIndex((i) => (i + step + n) % n)
+  }
+
+  const onTouchStart = (e: TouchEvent) => {
+    const p = e.touches[0]
+    touch.current = { x: p.clientX, y: p.clientY, t: performance.now(), axis: null }
+  }
+
+  const onTouchMove = (e: TouchEvent) => {
+    const s = touch.current
+    if (!s) return
+    const p = e.touches[0]
+    const mx = p.clientX - s.x
+    const my = p.clientY - s.y
+    if (!s.axis && Math.hypot(mx, my) > 8) s.axis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'
+    if (s.axis === 'x') setDx(mx)
+  }
+
+  const onTouchEnd = () => {
+    const s = touch.current
+    touch.current = null
+    if (s?.axis === 'x' && dx !== null) {
+      const fast = Math.abs(dx) / (performance.now() - s.t) > 0.4
+      if (Math.abs(dx) > 60 || (fast && Math.abs(dx) > 20)) go(dx < 0 ? 1 : -1)
+    }
+    setDx(null)
+  }
 
   return (
     <section
@@ -27,13 +60,21 @@ export default function Voices() {
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
+      <div className="v8-voices-pin">
       <h2 id="v8-voices-title" className="v8-h2">
         What people say
       </h2>
 
-      <div className="v8-quotes" aria-live={auto ? 'off' : 'polite'}>
+      <div
+        className={`v8-quotes ${dx !== null ? 'is-dragging' : ''}`}
+        aria-live={auto ? 'off' : 'polite'}
+        style={dx !== null ? ({ '--dx': dx } as CSSProperties) : undefined}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={onTouchEnd}
+      >
         {testimonials.map((t, i) => {
-          const n = testimonials.length
           const rel = (i - index + n) % n
           const slot = rel === 0 ? 0 : rel === n - 1 ? -1 : Math.min(rel, 3)
           return (
@@ -86,6 +127,7 @@ export default function Voices() {
           </button>
         ))}
       </nav>
+      </div>
     </section>
   )
 }

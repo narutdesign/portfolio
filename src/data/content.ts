@@ -97,8 +97,10 @@ export type Project = {
   title: string
   client: string
   years: string
-  /** Five words at most, for the homepage list. */
+  /** A short line for the homepage list. */
   summary: string
+  /** The part of the summary set in bold, usually the client or product. */
+  summaryStrong?: string
   sector: string
   role: string
   disciplines: string[]
@@ -113,11 +115,38 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    slug: 'flagship',
-    title: 'Flagship case study',
+    slug: 'frontier-design-teams',
+    title: 'Frontier design teams',
     client: 'Client name',
     years: '2025–2026',
-    summary: 'Placeholder one-line project summary',
+    summary: 'Turn designers into makers',
+    summaryStrong: 'makers',
+    sector: 'Sector',
+    role: 'Design Director',
+    disciplines: ['Design leadership', 'AI upskilling'],
+    hero: img('images/placeholder-2.jpg'),
+    logo: img('images/client-m.svg'),
+    intro: {
+      heading: 'Placeholder',
+      body: [
+        'Placeholder introduction: how a traditional design team was upskilled to be AI-forward and work at the frontier of design.',
+        'A second paragraph describing the team, the programme and the approach.',
+      ],
+    },
+    sections: [
+      { heading: 'Section heading', body: ['Placeholder section copy describing a key decision or outcome.'] },
+    ],
+    quote: null,
+    metrics: [],
+    learnt: ['Placeholder reflection on what was learnt.'],
+  },
+  {
+    slug: 'flagship',
+    title: 'AI for enterprises',
+    client: 'Client name',
+    years: '2025–2026',
+    summary: 'Unify Copilot experiences',
+    summaryStrong: 'Copilot',
     sector: 'Sector',
     role: 'Design Director',
     disciplines: ['UX leadership', 'Product strategy'],
@@ -139,7 +168,8 @@ export const projects: Project[] = [
   },
   {
     "slug": "future-of-finance",
-    "summary": "Autonomous AI for finance teams",
+    "summary": "Automate Dynamics 365",
+    "summaryStrong": "Dynamics 365",
     "title": "Future of finance",
     "client": "Microsoft AI",
     "years": "2024–2025",
@@ -209,7 +239,8 @@ export const projects: Project[] = [
   },
   {
     "slug": "lifecycle-of-growth",
-    "summary": "Right value, right time",
+    "summary": "Drive Microsoft 365 adoption",
+    "summaryStrong": "Microsoft 365",
     "title": "Lifecycle of growth",
     "client": "Microsoft Office",
     "years": "2021–2024",
@@ -280,7 +311,8 @@ export const projects: Project[] = [
   },
   {
     "slug": "healthcare-revolution",
-    "summary": "A digital vision for the NHS",
+    "summary": "Envision a digital NHS",
+    "summaryStrong": "NHS",
     "title": "Healthcare revolution",
     "client": "NHS",
     "years": "2020",
@@ -351,7 +383,8 @@ export const projects: Project[] = [
   },
   {
     "slug": "newly-minted-bank",
-    "summary": "Create homegrown digital bank",
+    "summary": "Challenge legacy banks with Payzone",
+    "summaryStrong": "Payzone",
     "title": "Newly minted bank",
     "client": "Payzone",
     "years": "2018",
@@ -441,8 +474,8 @@ const personal = (slug: string, title: string, sector: string, years: string, n:
 })
 
 export const personalProjects: Project[] = [
-  personal('side-project-one', 'Side project one', 'Product design', '2026', 1, 'Placeholder summary for a personal project: what sparked it and what it explores.'),
-  personal('side-project-two', 'Side project two', 'Type & illustration', '2025', 2, 'Placeholder summary for a personal project: the idea, the craft and what came of it.'),
-  personal('side-project-three', 'Side project three', 'Creative coding', '2024', 3, 'Placeholder summary for a personal project: an experiment and what it taught me.'),
-  personal('side-project-four', 'Side project four', 'Photography', '2023', 4, 'Placeholder summary for a personal project: a body of work made for the love of it.'),
+  personal('side-project-one', 'Side project one', 'Product design', '2026', 2, 'Placeholder summary for a personal project: what sparked it and what it explores.'),
+  personal('side-project-two', 'Side project two', 'Type & illustration', '2025', 3, 'Placeholder summary for a personal project: the idea, the craft and what came of it.'),
+  personal('side-project-three', 'Side project three', 'Creative coding', '2024', 4, 'Placeholder summary for a personal project: an experiment and what it taught me.'),
+  personal('side-project-four', 'Side project four', 'Photography', '2023', 0, 'Placeholder summary for a personal project: a body of work made for the love of it.'),
 ]
